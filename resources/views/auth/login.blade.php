@@ -1,47 +1,279 @@
 <x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
-        @csrf
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+    <style>
+        :root {
+            --void: #050B10;
+            --navy: #0B1F2A;
+            --teal: #14E0C4;
+            --amber: #FF9D5C;
+            --violet: #8B7CFF;
+        }
+
+        .login-page-wrap {
+            font-family: 'Inter', sans-serif;
+            background: var(--void);
+            color: #EAF2F1;
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+        }
+
+        .login-page-wrap h1, .login-page-wrap h2, .login-page-wrap .font-display {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .login-page-wrap .font-mono-data { font-family: 'JetBrains Mono', monospace; }
+
+        /* ===== background mesh ===== */
+        .login-mesh { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+        .login-blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .35; animation: loginFloat 20s ease-in-out infinite; }
+        .login-blob.b1 { width: 420px; height: 420px; top: -120px; left: -100px; background: var(--teal); }
+        .login-blob.b2 { width: 380px; height: 380px; bottom: -140px; right: -120px; background: var(--violet); animation-duration: 24s; animation-delay: -6s; }
+        @keyframes loginFloat {
+            0%, 100% { transform: translate(0,0) scale(1); }
+            50% { transform: translate(30px, -20px) scale(1.06); }
+        }
+        .login-grid {
+            position: absolute; inset: 0;
+            background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse 80% 60% at 50% 20%, black 40%, transparent 100%);
+        }
+
+        /* ===== card ===== */
+        .login-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            background: rgba(255,255,255,.04);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255,255,255,.08);
+            border-radius: 28px;
+            padding: 2.5rem 2.25rem;
+        }
+
+        .login-logos { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 1.5rem; }
+        .login-logos img { height: 40px; width: auto; }
+        .login-logo-divider { width: 1px; height: 28px; background: rgba(255,255,255,.15); }
+
+        .login-chip {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px; border-radius: 999px;
+            background: rgba(20,224,196,.08);
+            border: 1px solid rgba(20,224,196,.3);
+            color: var(--teal);
+            font-size: .72rem;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .login-chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px 1px var(--teal); animation: loginBlink 1.6s ease-in-out infinite; }
+        @keyframes loginBlink { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+
+        .login-title {
+            font-size: 1.9rem;
+            letter-spacing: -.02em;
+            color: #fff;
+            font-weight: 700;
+        }
+        .login-gradient-text {
+            background: linear-gradient(100deg, var(--teal) 0%, var(--amber) 55%, var(--violet) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .login-subtitle { color: rgba(234,242,241,.5); font-size: .9rem; }
+
+        /* ===== form fields ===== */
+        .login-field-label {
+            display: block;
+            font-size: .72rem;
+            text-transform: uppercase;
+            letter-spacing: .06em;
+            color: rgba(234,242,241,.4);
+            font-family: 'JetBrains Mono', monospace;
+            margin-bottom: .4rem;
+        }
+        .login-input {
+            width: 100%;
+            background: rgba(255,255,255,.03);
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: 14px;
+            padding: .75rem 1rem;
+            color: #EAF2F1;
+            font-family: 'Inter', sans-serif;
+            font-size: .95rem;
+            transition: border-color .25s ease, background .25s ease, box-shadow .25s ease;
+        }
+        .login-input::placeholder { color: rgba(234,242,241,.25); }
+        .login-input:focus {
+            outline: none;
+            border-color: rgba(20,224,196,.5);
+            background: rgba(20,224,196,.05);
+            box-shadow: 0 0 0 3px rgba(20,224,196,.12);
+        }
+
+        .login-error { color: #FF8080; font-size: .8rem; margin-top: .4rem; }
+        .login-status { color: var(--teal); font-size: .85rem; margin-bottom: 1.25rem; text-align: center; }
+
+        .login-checkbox-row { display: flex; align-items: center; gap: 8px; margin-top: 1.1rem; }
+        .login-checkbox {
+            appearance: none;
+            width: 17px; height: 17px;
+            border: 1px solid rgba(255,255,255,.25);
+            border-radius: 5px;
+            background: rgba(255,255,255,.03);
+            cursor: pointer;
+            position: relative;
+            transition: border-color .2s ease, background .2s ease;
+        }
+        .login-checkbox:checked {
+            background: var(--teal);
+            border-color: var(--teal);
+        }
+        .login-checkbox:checked::after {
+            content: '✓';
+            position: absolute; inset: 0;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 11px; color: var(--void); font-weight: 700;
+        }
+        .login-checkbox-label { font-size: .85rem; color: rgba(234,242,241,.6); cursor: pointer; }
+
+        .login-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 1.75rem;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .login-forgot {
+            font-size: .82rem;
+            color: rgba(234,242,241,.5);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            transition: color .2s ease;
+        }
+        .login-forgot:hover { color: var(--teal); }
+
+        .login-submit-btn {
+            position: relative;
+            background: linear-gradient(90deg, var(--teal), var(--violet), var(--amber), var(--teal));
+            background-size: 300% 100%;
+            animation: loginGradientShift 6s ease infinite;
+            color: var(--void);
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            padding: .8rem 1.9rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 0 0 rgba(20,224,196,0);
+            transition: box-shadow .3s ease, transform .2s ease;
+        }
+        .login-submit-btn:hover { box-shadow: 0 0 34px -4px rgba(20,224,196,.55); transform: translateY(-2px); }
+        @keyframes loginGradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .login-footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: .78rem;
+            color: rgba(234,242,241,.3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        ::selection { background: rgba(20,224,196,.3); color: #fff; }
+    </style>
+
+    <div class="login-page-wrap">
+
+        <div class="login-mesh">
+            <div class="login-blob b1"></div>
+            <div class="login-blob b2"></div>
+            <div class="login-grid"></div>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
+        <div class="login-card">
 
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
+            <div class="login-logos">
+                <img src="{{ asset('images/logo-kabupaten-probolinggo.png') }}" alt="Logo Kabupaten Probolinggo">
+                <div class="login-logo-divider"></div>
+                <img src="{{ asset('images/logo-dinkes-probolinggo.png') }}" alt="Logo Dinas Kesehatan Kabupaten Probolinggo">
+            </div>
 
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+            <div class="text-center mb-8">
+                <span class="login-chip mb-4"><span class="login-chip-dot"></span>SIG Promethee</span>
+                <h1 class="login-title mt-4">
+                    Masuk ke <span class="login-gradient-text">Dashboard</span>
+                </h1>
+                <p class="login-subtitle mt-2">Kabupaten Probolinggo &middot; Sistem Informasi Geografis Kesehatan</p>
+            </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" name="remember">
-                <span class="ms-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-            </label>
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
+            <!-- Session Status -->
+            @if (session('status'))
+                <div class="login-status">{{ session('status') }}</div>
             @endif
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
+            <form method="POST" action="{{ route('login') }}">
+                @csrf
+
+                <!-- Email Address -->
+                <div>
+                    <label for="email" class="login-field-label">{{ __('Email') }}</label>
+                    <input id="email" class="login-input" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="nama@email.com">
+                    @error('email')
+                        <p class="login-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Password -->
+                <div class="mt-5">
+                    <label for="password" class="login-field-label">{{ __('Password') }}</label>
+                    <input id="password" class="login-input" type="password" name="password" required autocomplete="current-password" placeholder="••••••••">
+                    @error('password')
+                        <p class="login-error">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Remember Me -->
+                <div class="login-checkbox-row">
+                    <input id="remember_me" type="checkbox" class="login-checkbox" name="remember">
+                    <label for="remember_me" class="login-checkbox-label">{{ __('Remember me') }}</label>
+                </div>
+
+                <div class="login-actions">
+                    @if (Route::has('password.request'))
+                        <a class="login-forgot" href="{{ route('password.request') }}">
+                            {{ __('Forgot your password?') }}
+                        </a>
+                    @else
+                        <span></span>
+                    @endif
+
+                    <button type="submit" class="login-submit-btn">
+                        {{ __('Log in') }}
+                    </button>
+                </div>
+            </form>
+
+            <p class="login-footer-note">© 2026 Politeknik Negeri Jember</p>
+
         </div>
-    </form>
+
+    </div>
+
 </x-guest-layout>

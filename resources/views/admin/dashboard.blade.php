@@ -1,0 +1,112 @@
+@extends('admin.layouts.app')
+
+@section('title','Dashboard')
+
+@section('content')
+
+<div class="mb-8 flex items-center justify-between flex-wrap gap-4">
+    <div>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--teal)]/10 text-[var(--teal)] text-xs font-mono-data uppercase tracking-wide mb-3">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--teal)]"></span>
+            Ringkasan
+        </span>
+        <h1 class="text-3xl font-display font-bold text-[var(--ink)]">
+            Dashboard Administrator
+        </h1>
+        <p class="text-slate-400 mt-1">
+            Sistem Informasi Geografis PROMETHEE &middot; Kabupaten Probolinggo
+        </p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+    <div class="bg-white rounded-2xl border border-[var(--line)] p-6 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 transition-all">
+        <div class="w-11 h-11 rounded-xl bg-[var(--teal)]/10 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-[var(--teal)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                <circle cx="12" cy="11" r="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </div>
+        <p class="text-slate-400 text-sm">Total Kecamatan</p>
+        <h2 class="text-4xl font-display font-bold text-[var(--ink)] mt-1">
+            {{ $totalKecamatan }}
+        </h2>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[var(--line)] p-6 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 transition-all">
+        <div class="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
+            </svg>
+        </div>
+        <p class="text-slate-400 text-sm">Total Faskes</p>
+        <h2 class="text-4xl font-display font-bold text-emerald-500 mt-1">
+            {{ $totalFaskes }}
+        </h2>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[var(--line)] p-6 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 transition-all">
+        <div class="w-11 h-11 rounded-xl bg-[var(--amber)]/10 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-[var(--amber)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"/>
+            </svg>
+        </div>
+        <p class="text-slate-400 text-sm">Total Kriteria</p>
+        <h2 class="text-4xl font-display font-bold text-[var(--amber)] mt-1">
+            {{ $totalKriteria }}
+        </h2>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[var(--line)] p-6 hover:shadow-lg hover:shadow-slate-200/60 hover:-translate-y-0.5 transition-all">
+        <div class="w-11 h-11 rounded-xl bg-rose-50 flex items-center justify-center mb-4">
+            <svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+            </svg>
+        </div>
+        <p class="text-slate-400 text-sm">Wilayah Prioritas</p>
+        <h2 class="text-4xl font-display font-bold text-rose-500 mt-1">
+            {{ $totalPrioritas }}
+        </h2>
+    </div>
+
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+
+    <div class="lg:col-span-2 bg-white rounded-2xl border border-[var(--line)] p-6">
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="font-display font-semibold text-lg text-[var(--ink)]">
+                Peta Sebaran Fasilitas Kesehatan
+            </h2>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--teal)]/10 text-[var(--teal)] text-xs font-mono-data">
+                <span class="w-1.5 h-1.5 rounded-full bg-[var(--teal)]"></span>
+                Live
+            </span>
+        </div>
+        <div id="dashboardMap" class="h-[450px] rounded-xl border border-[var(--line)] overflow-hidden"></div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-[var(--line)] p-6">
+        <h2 class="font-display font-semibold text-lg text-[var(--ink)] mb-5">
+            Aktivitas
+        </h2>
+        <ul class="space-y-4">
+            <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-[var(--teal)]/10 text-[var(--teal)] flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                <span class="text-sm text-slate-600">Data Kecamatan diperbarui</span>
+            </li>
+            <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-[var(--teal)]/10 text-[var(--teal)] flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                <span class="text-sm text-slate-600">Data Faskes ditambahkan</span>
+            </li>
+            <li class="flex items-start gap-3">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-[var(--teal)]/10 text-[var(--teal)] flex items-center justify-center flex-shrink-0 text-xs">✓</span>
+                <span class="text-sm text-slate-600">Perhitungan PROMETHEE selesai</span>
+            </li>
+        </ul>
+    </div>
+
+</div>
+
+@endsection

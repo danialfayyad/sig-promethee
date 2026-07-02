@@ -6,8 +6,12 @@ let geojsonLayer;
 
 export async function loadKecamatan(map) {
 
+    console.log("Mulai load kecamatan");
+
     const data = await fetchGeoJSON("/api/geojson-probolinggo");
 
+    console.log("GeoJSON:", data);
+    
     geojsonLayer = L.geoJSON(data, {
 
         style: polygonStyle,

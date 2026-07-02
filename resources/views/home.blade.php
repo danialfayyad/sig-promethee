@@ -230,7 +230,7 @@
         }
 
         /* ============ MAP SECTION ============ */
-        #map { height: 560px; width: 100%; filter: saturate(1.05); }
+        #map { height: 560px !important; min-height: 560px !important; width: 100% !important; max-width: 100% !important; filter: saturate(1.05); }
         .map-panel { transition: box-shadow .3s ease; }
         .info-value { transition: color .35s ease, transform .35s ease; }
 
@@ -789,6 +789,41 @@
                     card.style.setProperty('--my', ((e.clientY - rect.top) / rect.height * 100) + '%');
                 });
             });
+
+            var mapEl = document.getElementById('map');
+
+            // Paksa ukuran #map langsung lewat inline style JS -- ini prioritas
+            // paling tinggi di CSS cascade (di atas semua <style>/<link> manapun,
+            // termasuk yang disuntik belakangan oleh Vite dev client), jadi
+            // dijamin menang apapun urutan loading CSS-nya.
+            function forceMapSize() {
+                if (!mapEl) return;
+                mapEl.style.setProperty('height', '560px', 'important');
+                mapEl.style.setProperty('width', '100%', 'important');
+            }
+            forceMapSize();
+
+            function nudgeMapResize() {
+                forceMapSize();
+                window.dispatchEvent(new Event('resize'));
+            }
+            window.addEventListener('load', function () {
+                setTimeout(nudgeMapResize, 150);
+                setTimeout(nudgeMapResize, 500);
+                setTimeout(nudgeMapResize, 1200);
+            });
+
+            if (mapEl && 'ResizeObserver' in window) {
+                var lastW = 0, lastH = 0;
+                var ro = new ResizeObserver(function (entries) {
+                    var box = entries[0].contentRect;
+                    if (Math.abs(box.width - lastW) > 2 || Math.abs(box.height - lastH) > 2) {
+                        lastW = box.width; lastH = box.height;
+                        nudgeMapResize();
+                    }
+                });
+                ro.observe(mapEl);
+            }
         });
     </script>
 
