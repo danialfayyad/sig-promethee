@@ -7,11 +7,8 @@ let geojsonLayer;
 export async function loadKecamatan(map) {
 
     console.log("Mulai load kecamatan");
-
     const data = await fetchGeoJSON("/api/geojson-probolinggo");
-
     console.log("GeoJSON:", data);
-    
     geojsonLayer = L.geoJSON(data, {
 
         style: polygonStyle,
@@ -23,7 +20,6 @@ export async function loadKecamatan(map) {
                     <h3 class="font-bold text-lg">
                         ${feature.properties.nama}
                     </h3>
-
                     <p class="text-gray-500">
                         Kecamatan
                     </p>
@@ -31,23 +27,17 @@ export async function loadKecamatan(map) {
             `);
 
             layer.on({
-
                 mouseover(e){
-
                     e.target.setStyle(highlightStyle);
-
                 },
 
                 mouseout(e){
-
                     geojsonLayer.resetStyle(e.target);
-
                 },
 
                 click: async function () {
-
                     map.fitBounds(layer.getBounds(), {
-                        padding: [30,30]
+                        padding: [30, 30]
                     });
 
                     const response = await fetch(
@@ -56,20 +46,26 @@ export async function loadKecamatan(map) {
 
                     const data = await response.json();
 
+                    // Sidebar ringkasan (landing page)
                     document.getElementById("infoNama").textContent =
-                        data.nama;
+                        data.nama ?? "-";
 
-                    document.getElementById("infoPenduduk").textContent =
-                        data.penduduk;
+                    document.getElementById("infoNetFlow").textContent =
+                        data.net_flow != null ? Number(data.net_flow).toFixed(4) : "-";
 
-                    document.getElementById("infoKepadatan").textContent =
-                        data.kepadatan;
+                    document.getElementById("infoRank").textContent =
+                        data.rank ? `#${data.rank}` : "-";
 
-                    document.getElementById("infoFaskes").textContent =
-                        data.jumlah_faskes;
+                    // Munculkan tombol menuju halaman detail
+                    const btn = document.getElementById("btnDetailKecamatan");
+                    if (btn) {
+                        btn.href = `/kecamatan/${feature.properties.id}`;
+                        btn.classList.remove("hidden");
+                        btn.classList.add("flex");
+                    }
 
-                    document.getElementById("infoTenaga").textContent =
-                        data.tenaga_medis;
+                    // Sembunyikan hint "klik salah satu wilayah..."
+                    document.getElementById("hintBelumPilih")?.classList.add("hidden");
 
                 }
 
@@ -80,7 +76,5 @@ export async function loadKecamatan(map) {
     });
 
     geojsonLayer.addTo(map);
-
     return geojsonLayer;
-
 }

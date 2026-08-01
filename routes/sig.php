@@ -6,6 +6,7 @@ use App\Models\Kecamatan;
 use App\Models\FasilitasKesehatan;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\FasilitasKesehatanController;
+use App\Http\Controllers\KecamatanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -95,3 +96,7 @@ Route::get('/faskes/tambah', [FasilitasKesehatanController::class, 'create']);
 Route::post('/faskes/simpan', [FasilitasKesehatanController::class, 'store']);
 
 Route::get('/api/faskes/{id}', [DashboardController::class, 'detailFaskes']);
+
+
+Route::get('/kecamatan/{id}', [KecamatanController::class, 'show'])->name('kecamatan.show');
+Route::get('/peringkat', [KecamatanController::class, 'ranking'])->name('kecamatan.ranking');

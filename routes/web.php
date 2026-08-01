@@ -7,6 +7,8 @@ use App\Http\Controllers\FasilitasKesehatanController;
 use App\Models\Kecamatan;
 use App\Models\FasilitasKesehatan;
 use Illuminate\Support\Facades\DB;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\KecamatanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -14,9 +16,7 @@ use Illuminate\Support\Facades\DB;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return view('home');   // ganti welcome.blade.php menjadi home.blade.php
-})->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/dashboard', function () {
     return view('dashboard-user');
@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
         ->name('profile.destroy');
 
 });
+
 
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';

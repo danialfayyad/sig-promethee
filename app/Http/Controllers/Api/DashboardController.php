@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Kecamatan;
 use App\Models\FasilitasKesehatan;
+use App\Models\KriteriaPenilaian;
+use App\Models\HasilPromethee;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -24,14 +27,23 @@ class DashboardController extends Controller
     {
         $kecamatan = Kecamatan::findOrFail($id);
 
-        $jumlahFaskes = FasilitasKesehatan::where('kecamatan_id', $id)->count();
+        $kriteria = KriteriaPenilaian::where('kecamatan_id', $id)->first();
+
+        // Guard karena hasil PROMETHEE mungkin belum dihitung untuk kecamatan ini
+        $hasil = Schema::hasTable('hasil_promethee')
+            ? HasilPromethee::where('kecamatan_id', $id)->first()
+            : null;
 
         return response()->json([
-            'nama' => $kecamatan->WADMKC,
-            'penduduk' => '-',
-            'kepadatan' => '-',
-            'tenaga_medis' => '-',
-            'jumlah_faskes' => $jumlahFaskes,
+            'nama'          => $kecamatan->WADMKC,
+            'penduduk'      => $kriteria->jumlah_penduduk ?? null,
+            'kepadatan'     => $kriteria->kepadatan_penduduk ?? null,
+            'jumlah_faskes' => $kriteria->jumlah_faskes
+                ?? FasilitasKesehatan::where('kecamatan_id', $id)->count(),
+            'tenaga_medis'  => $kriteria->jumlah_tenaga_medis ?? null,
+            'aksesibilitas' => $kriteria->aksesibilitas ?? null,
+            'net_flow'      => $hasil->net_flow ?? null,
+            'rank'          => $hasil->peringkat ?? null,
         ]);
     }
 
@@ -47,5 +59,4 @@ class DashboardController extends Controller
             'longitude'  => $faskes->longitude,
         ]);
     }
-
 }
