@@ -10,10 +10,6 @@ class KriteriaPenilaian extends Model
 
     protected $fillable = [
         'kecamatan_id',
-        'jumlah_penduduk',
-        'kepadatan_penduduk',
-        'jumlah_faskes',
-        'jumlah_tenaga_medis',
         'aksesibilitas',
     ];
 

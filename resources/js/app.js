@@ -19,19 +19,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if(document.getElementById("dashboardMap")){
         loadAdminMap();
     }
-    
-        if (document.getElementById("map")) {
+
+    const sigMapEl = document.getElementById("map");
+    if (sigMapEl && sigMapEl.offsetParent !== null) {
         initSIG();
     }
-    
+
     // Load statistik dashboard
     if (document.getElementById('totalKecamatan')) {
         loadDashboard();
     }
-    
-    if(document.getElementById("dashboardMap")){
-        loadAdminMap();
-    }
-
 
 });

@@ -21,8 +21,7 @@ class FasilitasKesehatanController extends Controller
                 $query->where('nama_faskes', 'like', "%{$search}%");
             })
             ->orderBy('nama_faskes')
-            // Pastikan baris di bawah ini menggunakan paginate(), bukan get()
-            ->paginate(10) 
+            ->paginate(10)
             ->withQueryString();
 
         $kecamatans = Kecamatan::orderBy('WADMKC')->get();
@@ -30,35 +29,27 @@ class FasilitasKesehatanController extends Controller
         return view('admin.faskes.index', compact('faskes', 'search', 'kecamatans'));
     }
 
-    // Method create() dikosongkan karena tambah data menggunakan modal di index
-    public function create()
-    {
-        return abort(404);
-    }
-
     public function store(Request $request)
     {
-        $request->validate([
-            'nama_faskes'  => 'required',
-            'jenis'        => 'required',
-            'kecamatan_id' => 'required',
-            'latitude'     => 'required|numeric',
-            'longitude'    => 'required|numeric',
+        $validated = $request->validate([
+            'nama_faskes'          => 'required|string|max:255',
+            'jenis'                => 'required|string',
+            'kecamatan_id'         => 'required|exists:kecamatan,id',
+            'jumlah_tenaga_medis'  => 'required|integer|min:0',
+            'latitude'             => 'required|numeric',
+            'longitude'            => 'required|numeric',
         ]);
 
         FasilitasKesehatan::create([
-            'nama_faskes'  => $request->nama_faskes,
-            'jenis'        => $request->jenis,
-            'kecamatan_id' => $request->kecamatan_id,
-            'latitude'     => $request->latitude,
-            'longitude'    => $request->longitude,
-            'geom'         => DB::raw(
-                "ST_SetSRID(
-                    ST_MakePoint(
-                        {$request->longitude},
-                        {$request->latitude}
-                    ),4326)"
-            )
+            'nama_faskes'         => $validated['nama_faskes'],
+            'jenis'               => $validated['jenis'],
+            'kecamatan_id'        => $validated['kecamatan_id'],
+            'jumlah_tenaga_medis' => $validated['jumlah_tenaga_medis'],
+            'latitude'            => $validated['latitude'],
+            'longitude'           => $validated['longitude'],
+            'geom'                => DB::raw(
+                "ST_SetSRID(ST_MakePoint({$validated['longitude']}, {$validated['latitude']}), 4326)"
+            ),
         ]);
 
         return redirect()
@@ -80,23 +71,27 @@ class FasilitasKesehatanController extends Controller
         return back()->with('success', 'Import berhasil.');
     }
 
-    public function show(string $id)
+    public function update(Request $request, FasilitasKesehatan $faskes)
     {
-        //
+        $validated = $request->validate([
+            'nama_faskes' => ['required', 'string', 'max:255'],
+            'jenis' => ['required', 'string'],
+            'kecamatan_id' => ['required', 'exists:kecamatan,id'],
+            'jumlah_tenaga_medis' => ['required', 'integer', 'min:0'],
+            'latitude' => ['required', 'numeric'],
+            'longitude' => ['required', 'numeric'],
+        ]);
+
+        $faskes->update($validated);
+
+        return redirect()->route('admin.faskes.index')->with('success', "{$faskes->nama_faskes} berhasil diperbarui.");
     }
 
-    public function edit(string $id)
+    public function destroy(FasilitasKesehatan $faskes)
     {
-        //
-    }
+        $nama = $faskes->nama_faskes;
+        $faskes->delete();
 
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('admin.faskes.index')->with('success', "{$nama} berhasil dihapus.");
     }
 }

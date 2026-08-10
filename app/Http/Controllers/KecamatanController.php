@@ -32,7 +32,7 @@ class KecamatanController extends Controller
             'rank'               => $hasil->peringkat ?? null,
         ];
 
-        return view('dashboard-user', compact('kecamatan'));
+        return view('detail-kecamatan', compact('kecamatan'));
     }
 
     /**

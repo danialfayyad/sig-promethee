@@ -40,33 +40,33 @@ export async function loadKecamatan(map) {
                         padding: [30, 30]
                     });
 
-                    const response = await fetch(
-                        `/api/kecamatan/${feature.properties.id}`
-                    );
-
+                    // Pastikan feature.properties.id / id_kecamatan sesuai dengan GeoJSON Anda
+                    const kecId = feature.properties.id || feature.properties.ID;
+                    const response = await fetch(`/api/kecamatan/${kecId}`);
                     const data = await response.json();
 
                     // Sidebar ringkasan (landing page)
+                    // Sesuaikan prioritas pembacaan properti nama dari data API atau GeoJSON
                     document.getElementById("infoNama").textContent =
-                        data.nama ?? "-";
+                        data.nama ?? feature.properties.NAMOBJ ?? feature.properties.WADMKC ?? "-";
 
                     document.getElementById("infoNetFlow").textContent =
                         data.net_flow != null ? Number(data.net_flow).toFixed(4) : "-";
 
+                    // PERBAIKAN: Ubah data.rank menjadi data.peringkat
                     document.getElementById("infoRank").textContent =
-                        data.rank ? `#${data.rank}` : "-";
+                        data.peringkat ? `#${data.peringkat}` : "-";
 
                     // Munculkan tombol menuju halaman detail
                     const btn = document.getElementById("btnDetailKecamatan");
                     if (btn) {
-                        btn.href = `/kecamatan/${feature.properties.id}`;
+                        btn.href = `/kecamatan/${kecId}`;
                         btn.classList.remove("hidden");
                         btn.classList.add("flex");
                     }
 
                     // Sembunyikan hint "klik salah satu wilayah..."
                     document.getElementById("hintBelumPilih")?.classList.add("hidden");
-
                 }
 
             });

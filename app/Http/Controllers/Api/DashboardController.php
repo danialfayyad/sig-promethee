@@ -43,7 +43,7 @@ class DashboardController extends Controller
             'tenaga_medis'  => $kriteria->jumlah_tenaga_medis ?? null,
             'aksesibilitas' => $kriteria->aksesibilitas ?? null,
             'net_flow'      => $hasil->net_flow ?? null,
-            'rank'          => $hasil->peringkat ?? null,
+            'peringkat'          => $hasil->peringkat ?? null,
         ]);
     }
 

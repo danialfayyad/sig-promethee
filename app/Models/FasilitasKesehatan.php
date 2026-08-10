@@ -21,7 +21,8 @@ class FasilitasKesehatan extends Model
         'kecamatan_id',
         'latitude',
         'longitude',
-        'geom'
+        'geom',
+        'jumlah_tenaga_medis'
     ];
 
     public function kecamatan()

@@ -296,7 +296,7 @@
                                 Skor net flow (Φ): <span class="font-mono-data font-semibold text-coral">{{ number_format($item->net_flow, 3) }}</span>
                             </p>
                         </div>
-                        <span class="px-3 py-1 rounded-full bg-coral/10 text-coral text-xs font-semibold shrink-0">Peringkat #{{ $item->rank }}</span>
+                        <span class="px-3 py-1 rounded-full bg-coral/10 text-coral text-xs font-semibold shrink-0">Peringkat #{{ $item->peringkat }}</span>
                     </div>
                 @empty
                     <div class="p-8 text-center text-ink/40 text-sm">
