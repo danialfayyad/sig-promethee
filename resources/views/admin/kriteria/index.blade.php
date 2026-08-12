@@ -31,9 +31,9 @@
             <thead>
                 <tr class="bg-slate-50 border-b border-[var(--line)] text-slate-500 text-xs font-mono-data uppercase tracking-wider">
                     <th class="p-4 w-16 text-center">No</th>
-                    <th class="p-4">Kecamatan</th>
+                    <th class="p-4 text-left">Kecamatan</th>
                     <th class="p-4 text-right">Jml Penduduk</th>
-                    <th class="p-4 text-right">Kepadatan</th>
+                    <th class="p-4 text-right">Kepadatan Jiwa/KM2</th>
                     <th class="p-4 text-right">Jml Faskes</th>
                     <th class="p-4 text-right">Tenaga Medis</th>
                     <th class="p-4 text-right">Aksesibilitas</th>

@@ -5,12 +5,21 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FasilitasKesehatanController;
 use App\Http\Controllers\Admin\KecamatanController as AdminKecamatanController;
 use App\Http\Controllers\Admin\KriteriaController as AdminKriteriaController;
+use App\Http\Controllers\FasilitasKesehatanOSMController;
 
 Route::middleware(['auth', 'verified', 'is_admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/faskes/fetch-osm', [FasilitasKesehatanOSMController::class, 'fetchFromOpenStreetMap'])
+            ->name('faskes.fetch-osm');
+
+        // Route hapus semua HARUS di atas Route::resource('faskes', ...)
+        // agar tidak konflik dengan route model binding {faskes}
+        Route::delete('/faskes/hapus-semua', [FasilitasKesehatanController::class, 'destroyAll'])
+            ->name('faskes.destroyAll');
 
         Route::resource('faskes', FasilitasKesehatanController::class)
             ->except(['create'])
@@ -19,8 +28,8 @@ Route::middleware(['auth', 'verified', 'is_admin'])
         Route::get('/faskes/import', [FasilitasKesehatanController::class, 'importForm'])->name('faskes.import.form');
         Route::post('/faskes/import', [FasilitasKesehatanController::class, 'import'])->name('faskes.import');
         Route::get('/faskes/template', [FasilitasKesehatanController::class, 'downloadTemplate'])->name('faskes.template');
-        
-       Route::get('/kecamatan', [AdminKecamatanController::class, 'index'])->name('kecamatan.index');
+
+        Route::get('/kecamatan', [AdminKecamatanController::class, 'index'])->name('kecamatan.index');
         Route::get('/kecamatan/create', [AdminKecamatanController::class, 'create'])->name('kecamatan.create');
         Route::post('/kecamatan', [AdminKecamatanController::class, 'store'])->name('kecamatan.store');
         Route::put('/kecamatan/{kecamatan}', [AdminKecamatanController::class, 'update'])->name('kecamatan.update');

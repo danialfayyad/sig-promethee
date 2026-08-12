@@ -14,18 +14,30 @@
         </p>
     </div>
 
-    <button onclick="toggleModal('faskesModal')"
-        class="inline-flex items-center gap-2 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
-        </svg>
-        Tambah Data
-    </button>
+    <div class="flex items-center gap-3">
+        @if($faskes->total() > 0)
+        <button onclick="toggleModal('deleteAllFaskesModal')"
+            class="inline-flex items-center gap-2 bg-white hover:bg-red-50 text-red-600 border border-red-200 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/>
+            </svg>
+            Hapus Semua
+        </button>
+        @endif
+
+        <button onclick="toggleModal('faskesModal')"
+            class="inline-flex items-center gap-2 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+            </svg>
+            Tambah Data
+        </button>
+    </div>
 </div>
 
 <form method="GET" class="mb-6">
     <div class="relative">
-        <input type="text" name="search" value="{{ $search }}" placeholder="Cari fasilitas kesehatan..."
+        <input type="text" name="search" value="{{ $search ?? '' }}" placeholder="Cari fasilitas kesehatan..."
             class="w-full bg-white border border-[var(--line)] rounded-xl pl-11 pr-4 py-2.5 text-sm focus:outline-none focus:border-[var(--teal)] focus:ring-1 focus:ring-[var(--teal)] transition-all">
         <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
             <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -69,7 +81,7 @@
                         <td class="p-4 text-center">
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button"
-                                    onclick="openEditFaskesModal({{ $item->id }}, '{{ addslashes($item->nama_faskes) }}', '{{ addslashes($item->jenis) }}', {{ $item->kecamatan_id }}, {{ $item->jumlah_tenaga_medis ?? 0 }}, '{{ $item->latitude }}', '{{ $item->longitude }}')"
+                                    onclick="openEditFaskesModal({{ $item->id }}, '{{ addslashes($item->nama_faskes) }}', '{{ addslashes($item->jenis) }}', {{ $item->kecamatan_id ?? 0 }}, {{ $item->jumlah_tenaga_medis ?? 0 }}, '{{ $item->latitude }}', '{{ $item->longitude }}')"
                                     class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-[var(--teal)] hover:text-white text-slate-600 rounded-lg text-xs font-medium transition-all">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"/>
@@ -105,7 +117,7 @@
     @endif
 </div>
 
-
+<!-- MODAL TAMBAH FASKES & IMPORT / OSM -->
 <div id="faskesModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div onclick="toggleModal('faskesModal')" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
@@ -130,6 +142,7 @@
 
             <div class="p-6 space-y-6 max-h-[calc(100vh-200px)] overflow-y-auto">
                 
+                <!-- Opsi 1: Import CSV -->
                 <div class="p-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50">
                     <h4 class="font-display font-semibold text-sm text-[var(--ink)] mb-2 flex items-center gap-2">
                         <svg class="w-4 h-4 text-[var(--teal)]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -147,12 +160,26 @@
                     </form>
                 </div>
 
+                <!-- Opsi 2: Tarik Otomatis via OpenStreetMap (Gratis) -->
+                <div class="p-4 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/30 flex justify-between items-center">
+                    <div>
+                        <h4 class="font-display font-semibold text-sm text-emerald-900 mb-0.5">Tarik Otomatis dari OpenStreetMap</h4>
+                        <p class="text-xs text-emerald-700">Ambil data faskes wilayah Probolinggo secara gratis tanpa API key.</p>
+                    </div>
+                    <a href="{{ route('admin.faskes.fetch-osm') }}" 
+                       onclick="return confirm('Tarik data faskes otomatis dari server OpenStreetMap?')"
+                       class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-medium transition-colors whitespace-nowrap shadow-sm">
+                        Tarik Data OSM
+                    </a>
+                </div>
+
                 <div class="relative flex py-1 items-center">
                     <div class="flex-grow border-t border-[var(--line)]"></div>
                     <span class="flex-shrink mx-4 text-slate-400 text-xs uppercase font-mono-data">Atau Input Manual</span>
                     <div class="flex-grow border-t border-[var(--line)]"></div>
                 </div>
 
+                <!-- Form Input Manual -->
                 <form action="{{ route('admin.faskes.store') }}" method="POST" class="space-y-4">
                     @csrf
 
@@ -226,6 +253,7 @@
     </div>
 </div>
 
+<!-- MODAL EDIT FASKES -->
 <div id="editFaskesModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="edit-faskes-title" role="dialog" aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div onclick="toggleModal('editFaskesModal')" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
@@ -311,6 +339,54 @@
     </div>
 </div>
 
+<!-- MODAL HAPUS SEMUA FASKES -->
+<div id="deleteAllFaskesModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="delete-all-faskes-title" role="dialog" aria-modal="true">
+    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <div onclick="toggleModal('deleteAllFaskesModal')" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
+        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+        <div class="inline-block align-bottom bg-white rounded-2xl text-left border border-[var(--line)] shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full overflow-hidden">
+            <div class="p-6">
+                <div class="flex items-start gap-4">
+                    <div class="flex-shrink-0 w-11 h-11 rounded-full bg-red-50 flex items-center justify-center">
+                        <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="text-lg font-display font-bold text-[var(--ink)]" id="delete-all-faskes-title">
+                            Hapus SEMUA data faskes?
+                        </h3>
+                        <p class="text-sm text-slate-500 mt-1.5">
+                            Kamu akan menghapus <strong class="text-[var(--ink)]">seluruh {{ $faskes->total() }} data fasilitas kesehatan</strong> secara permanen. Tindakan ini <strong>tidak bisa dibatalkan</strong>.
+                        </p>
+                        <label class="flex items-center gap-2 mt-4 text-xs text-slate-500">
+                            <input type="checkbox" id="confirmDeleteAllCheckbox" onchange="document.getElementById('confirmDeleteAllBtn').disabled = !this.checked"
+                                class="rounded border-[var(--line)] text-red-600 focus:ring-red-500">
+                            Saya yakin ingin menghapus semua data ini.
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 flex justify-end gap-3">
+                <button type="button" onclick="toggleModal('deleteAllFaskesModal')"
+                    class="px-4 py-2 border border-[var(--line)] text-slate-500 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors">
+                    Batal
+                </button>
+                <form method="POST" action="{{ route('admin.faskes.destroyAll') }}">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" id="confirmDeleteAllBtn" disabled
+                        class="px-5 py-2 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl text-sm font-medium shadow-sm transition-colors">
+                        Ya, Hapus Semua Data
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL HAPUS FASKES -->
 <div id="deleteFaskesModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="delete-faskes-title" role="dialog" aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div onclick="toggleModal('deleteFaskesModal')" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" aria-hidden="true"></div>
@@ -350,7 +426,7 @@
 </div>
 
 <script>
-    let faskesMap = null;
+let faskesMap = null;
 let faskesMarker = null;
 let editMap = null;
 let editMarker = null;
@@ -463,7 +539,5 @@ function openDeleteFaskesModal(id, nama) {
     toggleModal('deleteFaskesModal');
 }
 </script>
-
-@vite('resources/js/admin/faskes-modal.js')
 
 @endsection

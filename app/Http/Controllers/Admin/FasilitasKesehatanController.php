@@ -94,4 +94,17 @@ class FasilitasKesehatanController extends Controller
 
         return redirect()->route('admin.faskes.index')->with('success', "{$nama} berhasil dihapus.");
     }
+
+    public function destroyAll()
+{
+    $count = FasilitasKesehatan::count();
+
+    if ($count === 0) {
+        return redirect()->route('admin.faskes.index')->with('error', 'Tidak ada data untuk dihapus.');
+    }
+
+    FasilitasKesehatan::query()->delete();
+
+    return redirect()->route('admin.faskes.index')->with('success', "Berhasil menghapus {$count} data fasilitas kesehatan.");
+}
 }
