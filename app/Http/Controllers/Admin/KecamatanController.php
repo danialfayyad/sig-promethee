@@ -36,10 +36,23 @@ class KecamatanController extends Controller
             'geom'   => 'nullable|string',
         ]);
 
-        Kecamatan::create([
-            'WADMKC' => $request->WADMKC,
-            'geom'   => $request->geom ? DB::raw("ST_GeomFromText('{$request->geom}', 4326)") : null,
-        ]);
+        $geomWkt = $request->geom ? trim($request->geom) : null;
+        // Validasi WKT sederhana — hanya izinkan MULTIPOLYGON / POLYGON
+        if ($geomWkt !== null && $geomWkt !== '' && ! preg_match('/^(MULTI)?POLYGON\s*\(/i', $geomWkt)) {
+            return back()->withErrors(['geom' => 'Format geom harus WKT POLYGON atau MULTIPOLYGON.'])->withInput();
+        }
+
+        $data = ['WADMKC' => $request->WADMKC];
+        if ($geomWkt) {
+            $data['geom'] = DB::raw("ST_GeomFromText(?, 4326)");
+            // Laravel tidak bisa parameterize DB::raw langsung — pakai whereRaw trick via insert raw
+            // Jadi simpan dulu tanpa geom, lalu update via statement ber-parameter
+            $kecamatan = Kecamatan::create(['WADMKC' => $request->WADMKC]);
+            DB::update("UPDATE kecamatan SET geom = ST_GeomFromText(?, 4326) WHERE id = ?", [$geomWkt, $kecamatan->id]);
+            return redirect()->route('admin.kecamatan.index')->with('success', 'Data kecamatan berhasil ditambahkan.');
+        }
+
+        Kecamatan::create($data);
 
         return redirect()->route('admin.kecamatan.index')->with('success', 'Data kecamatan berhasil ditambahkan.');
     }

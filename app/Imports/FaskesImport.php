@@ -17,19 +17,19 @@ class FaskesImport implements ToModel, WithHeadingRow
     */
     public function model(array $row)
     {
-        // Mencari ID kecamatan berdasarkan nama kolom WADMKC di database yang cocok dengan CSV
-        $kecamatan = Kecamatan::where('WADMKC', $row['kecamatan'])->first();
+        $kecamatan = Kecamatan::where('WADMKC', $row['kecamatan'] ?? $row['wadmkc'] ?? null)->first();
+
+        $lon = isset($row['longitude']) ? (float) $row['longitude'] : 0;
+        $lat = isset($row['latitude']) ? (float) $row['latitude'] : 0;
 
         return new FasilitasKesehatan([
-            'nama_faskes'         => $row['nama_faskes'],
+            'nama_faskes'         => $row['nama_faskes'] ?? $row['nama'] ?? null,
             'jenis'               => $row['jenis'],
-            'kecamatan_id'        => $kecamatan ? $kecamatan->id : null, // Mengubah nama teks menjadi ID angka yang valid
-            'jumlah_tenaga_medis' => $row['jumlah_tenaga_medis'],
-            'latitude'            => $row['latitude'],
-            'longitude'           => $row['longitude'],
-            'geom'                => DB::raw(
-                "ST_SetSRID(ST_MakePoint({$row['longitude']}, {$row['latitude']}), 4326)"
-            ),
+            'kecamatan_id'        => $kecamatan ? $kecamatan->id : null,
+            'jumlah_tenaga_medis' => $row['jumlah_tenaga_medis'] ?? 0,
+            'latitude'            => $lat,
+            'longitude'           => $lon,
+            'geom'                => DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)"),
         ]);
     }
 }

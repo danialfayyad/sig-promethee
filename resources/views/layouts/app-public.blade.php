@@ -210,6 +210,12 @@
             .hero-route { display: none !important; }
             .reveal { transition: none !important; opacity: 1 !important; transform: none !important; }
         }
+
+        /* Bottom nav safe area */
+        .safe-pb { padding-bottom: env(safe-area-inset-bottom, 0); }
+        @media (max-width: 767px) {
+            body { padding-bottom: 64px; }
+        }
     </style>
 
     @stack('styles')
@@ -231,10 +237,35 @@
 
     @include('partials.footer')
 
+    @include('partials.bottom-nav')
+
     <script>
         // Reveal-on-scroll + cursor-glow spotlight pada stat-card.
         // Dipakai bersama oleh landing page & dashboard.
         document.addEventListener('DOMContentLoaded', function () {
+            // Mobile nav toggle
+            var toggle = document.getElementById('mobileNavToggle');
+            var panel = document.getElementById('mobileNavPanel');
+            var iconMenu = document.getElementById('iconMenu');
+            var iconClose = document.getElementById('iconClose');
+            if (toggle && panel) {
+                toggle.addEventListener('click', function () {
+                    var open = panel.classList.contains('hidden');
+                    panel.classList.toggle('hidden', !open);
+                    if (iconMenu) iconMenu.classList.toggle('hidden', open);
+                    if (iconClose) iconClose.classList.toggle('hidden', !open);
+                    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+                panel.querySelectorAll('a').forEach(function (a) {
+                    a.addEventListener('click', function () {
+                        panel.classList.add('hidden');
+                        if (iconMenu) iconMenu.classList.remove('hidden');
+                        if (iconClose) iconClose.classList.add('hidden');
+                        toggle.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
             var revealEls = document.querySelectorAll('.reveal:not(.is-visible)');
             if ('IntersectionObserver' in window) {
                 var observer = new IntersectionObserver(function (entries) {

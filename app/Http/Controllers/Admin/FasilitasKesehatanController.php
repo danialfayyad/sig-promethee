@@ -36,20 +36,21 @@ class FasilitasKesehatanController extends Controller
             'jenis'                => 'required|string',
             'kecamatan_id'         => 'required|exists:kecamatan,id',
             'jumlah_tenaga_medis'  => 'required|integer|min:0',
-            'latitude'             => 'required|numeric',
-            'longitude'            => 'required|numeric',
+            'latitude'             => 'required|numeric|between:-90,90',
+            'longitude'            => 'required|numeric|between:-180,180',
         ]);
+
+        $lon = (float) $validated['longitude'];
+        $lat = (float) $validated['latitude'];
 
         FasilitasKesehatan::create([
             'nama_faskes'         => $validated['nama_faskes'],
             'jenis'               => $validated['jenis'],
             'kecamatan_id'        => $validated['kecamatan_id'],
             'jumlah_tenaga_medis' => $validated['jumlah_tenaga_medis'],
-            'latitude'            => $validated['latitude'],
-            'longitude'           => $validated['longitude'],
-            'geom'                => DB::raw(
-                "ST_SetSRID(ST_MakePoint({$validated['longitude']}, {$validated['latitude']}), 4326)"
-            ),
+            'latitude'            => $lat,
+            'longitude'           => $lon,
+            'geom'                => DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)"),
         ]);
 
         return redirect()
@@ -78,9 +79,13 @@ class FasilitasKesehatanController extends Controller
             'jenis' => ['required', 'string'],
             'kecamatan_id' => ['required', 'exists:kecamatan,id'],
             'jumlah_tenaga_medis' => ['required', 'integer', 'min:0'],
-            'latitude' => ['required', 'numeric'],
-            'longitude' => ['required', 'numeric'],
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
+
+        $lon = (float) $validated['longitude'];
+        $lat = (float) $validated['latitude'];
+        $validated['geom'] = DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)");
 
         $faskes->update($validated);
 

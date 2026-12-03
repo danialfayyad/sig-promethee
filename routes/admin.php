@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FasilitasKesehatanController;
 use App\Http\Controllers\Admin\KecamatanController as AdminKecamatanController;
 use App\Http\Controllers\Admin\KriteriaController as AdminKriteriaController;
+use App\Http\Controllers\Admin\PrometheeController;
 use App\Http\Controllers\FasilitasKesehatanOSMController;
 
 Route::middleware(['auth', 'verified', 'is_admin'])
@@ -21,13 +22,13 @@ Route::middleware(['auth', 'verified', 'is_admin'])
         Route::delete('/faskes/hapus-semua', [FasilitasKesehatanController::class, 'destroyAll'])
             ->name('faskes.destroyAll');
 
-        Route::resource('faskes', FasilitasKesehatanController::class)
-            ->except(['create'])
-            ->parameters(['faskes' => 'faskes']);
-
         Route::get('/faskes/import', [FasilitasKesehatanController::class, 'importForm'])->name('faskes.import.form');
         Route::post('/faskes/import', [FasilitasKesehatanController::class, 'import'])->name('faskes.import');
         Route::get('/faskes/template', [FasilitasKesehatanController::class, 'downloadTemplate'])->name('faskes.template');
+
+        Route::resource('faskes', FasilitasKesehatanController::class)
+            ->except(['create'])
+            ->parameters(['faskes' => 'faskes']);
 
         Route::get('/kecamatan', [AdminKecamatanController::class, 'index'])->name('kecamatan.index');
         Route::get('/kecamatan/create', [AdminKecamatanController::class, 'create'])->name('kecamatan.create');
@@ -40,4 +41,7 @@ Route::middleware(['auth', 'verified', 'is_admin'])
         Route::get('/kriteria', [AdminKriteriaController::class, 'index'])->name('kriteria.index');
         Route::get('/kriteria/{kecamatan}/edit', [AdminKriteriaController::class, 'edit'])->name('kriteria.edit');
         Route::put('/kriteria/{kecamatan}', [AdminKriteriaController::class, 'update'])->name('kriteria.update');
+
+        Route::get('/promethee', [PrometheeController::class, 'index'])->name('promethee.index');
+        Route::post('/promethee/hitung', [PrometheeController::class, 'calculate'])->name('promethee.calculate');
     });

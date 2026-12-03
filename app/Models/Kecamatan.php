@@ -11,8 +11,12 @@ class Kecamatan extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'WADMKC',
+        'NAMOBJ',
+        'kode_wilayah',
         'jumlah_penduduk',
         'kepadatan_penduduk',
+        'geom',
     ];
 
     public function fasilitasKesehatan()

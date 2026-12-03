@@ -38,8 +38,9 @@ class FasilitasKesehatanController extends Controller
         $faskes->latitude = $request->latitude;
         $faskes->longitude = $request->longitude;
         
-        // Simpan data spasial (POINT) menggunakan query PostGIS
-        $faskes->geom = DB::raw("ST_SetSRID(ST_MakePoint({$request->longitude}, {$request->latitude}), 4326)");
+        $lon = (float) $request->longitude;
+        $lat = (float) $request->latitude;
+        $faskes->geom = DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)");
         
         $faskes->save();
 

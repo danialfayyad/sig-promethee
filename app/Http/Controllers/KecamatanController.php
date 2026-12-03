@@ -5,13 +5,16 @@ namespace App\Http\Controllers;
 use App\Models\Kecamatan;
 use App\Models\KriteriaPenilaian;
 use App\Models\HasilPromethee;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class KecamatanController extends Controller
 {
     public function show($id)
     {
-        $kecamatanModel = Kecamatan::findOrFail($id);
+        $kecamatanModel = Kecamatan::withCount('fasilitasKesehatan')
+            ->withSum('fasilitasKesehatan', 'jumlah_tenaga_medis')
+            ->findOrFail($id);
 
         $kriteria = KriteriaPenilaian::where('kecamatan_id', $id)->first();
 
@@ -20,11 +23,12 @@ class KecamatanController extends Controller
             : null;
 
         $kecamatan = (object) [
+            'id'                 => $kecamatanModel->id,
             'nama_kecamatan'     => $kecamatanModel->WADMKC,
-            'jumlah_penduduk'    => $kriteria->jumlah_penduduk ?? null,
-            'kepadatan_penduduk' => $kriteria->kepadatan_penduduk ?? null,
-            'jumlah_faskes'      => $kriteria->jumlah_faskes ?? null,
-            'jumlah_tenaga_medis'=> $kriteria->jumlah_tenaga_medis ?? null,
+            'jumlah_penduduk'    => $kecamatanModel->jumlah_penduduk ?? $kriteria->jumlah_penduduk ?? null,
+            'kepadatan_penduduk' => $kecamatanModel->kepadatan_penduduk ?? $kriteria->kepadatan_penduduk ?? null,
+            'jumlah_faskes'      => $kecamatanModel->fasilitas_kesehatan_count,
+            'jumlah_tenaga_medis'=> $kecamatanModel->fasilitas_kesehatan_sum_jumlah_tenaga_medis ?? 0,
             'aksesibilitas'      => $kriteria->aksesibilitas ?? null,
             'leaving_flow'       => $hasil->leaving_flow ?? null,
             'entering_flow'      => $hasil->entering_flow ?? null,
@@ -36,41 +40,43 @@ class KecamatanController extends Controller
     }
 
     /**
-     * Menampilkan halaman peringkat seluruh kecamatan
+     * Halaman peringkat - penduduk/kepadatan dari tabel kecamatan,
+     * faskes/nakes agregasi live, akses dari kriteria_penilaian.
      */
     public function ranking()
     {
-        // Cek apakah tabel hasil_promethee sudah di-migrate
         $hasPromethee = Schema::hasTable('hasil_promethee');
 
-        // Sesuaikan nama tabel 'kecamatan' dan 'kriteria_penilaian' tanpa akhiran 's'
-        $query = Kecamatan::leftJoin('kriteria_penilaian', 'kecamatan.id', '=', 'kriteria_penilaian.kecamatan_id')
-            ->select(
+        $query = Kecamatan::query()
+            ->leftJoin('kriteria_penilaian', 'kecamatan.id', '=', 'kriteria_penilaian.kecamatan_id')
+            ->leftJoin('fasilitas_kesehatan', 'kecamatan.id', '=', 'fasilitas_kesehatan.kecamatan_id')
+            ->select([
                 'kecamatan.id',
-                'kecamatan.WADMKC as nama_kecamatan', 
-                'kriteria_penilaian.jumlah_penduduk',
-                'kriteria_penilaian.kepadatan_penduduk',
-                'kriteria_penilaian.jumlah_faskes',
-                'kriteria_penilaian.jumlah_tenaga_medis',
-                'kriteria_penilaian.aksesibilitas'
-            );
+                'kecamatan.WADMKC as nama_kecamatan',
+                'kecamatan.jumlah_penduduk',
+                'kecamatan.kepadatan_penduduk',
+                DB::raw('COUNT(DISTINCT fasilitas_kesehatan.id) as jumlah_faskes'),
+                DB::raw('COALESCE(SUM(fasilitas_kesehatan.jumlah_tenaga_medis), 0) as jumlah_tenaga_medis'),
+                'kriteria_penilaian.aksesibilitas',
+            ])
+            ->groupBy('kecamatan.id', 'kecamatan.WADMKC', 'kecamatan.jumlah_penduduk', 'kecamatan.kepadatan_penduduk', 'kriteria_penilaian.aksesibilitas');
 
         if ($hasPromethee) {
-            // Join ke tabel hasil_promethee
             $query->leftJoin('hasil_promethee', 'kecamatan.id', '=', 'hasil_promethee.kecamatan_id')
-                  ->addSelect(
+                  ->addSelect([
                       'hasil_promethee.leaving_flow',
                       'hasil_promethee.entering_flow',
-                      'hasil_promethee.net_flow'
-                  )
-                  ->orderByDesc('hasil_promethee.net_flow');
+                      'hasil_promethee.net_flow',
+                      'hasil_promethee.peringkat',
+                  ])
+                  ->orderByRaw('hasil_promethee.net_flow DESC NULLS LAST')
+                  ->orderBy('kecamatan.WADMKC');
         } else {
-            // Fallback jika belum ada tabel hasil (urut abjad)
             $query->orderBy('kecamatan.WADMKC', 'asc');
         }
 
         $kecamatans = $query->get();
 
-        return view('peringkat', compact('kecamatans')); // Sesuaikan dengan nama file view Anda
+        return view('peringkat', compact('kecamatans'));
     }
 }

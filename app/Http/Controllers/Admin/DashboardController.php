@@ -7,22 +7,24 @@ use App\Models\FasilitasKesehatan;
 use App\Models\Kecamatan;
 use App\Models\KriteriaPenilaian;
 use App\Models\HasilPromethee;
+use App\Services\PrometheeService;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(PrometheeService $service)
     {
+
+        $summary = $service->summary();
 
         $data = [
 
-            'totalKecamatan' => Kecamatan::count(),
-
+            'totalKecamatan' => $summary['total_kecamatan'],
             'totalFaskes' => FasilitasKesehatan::count(),
-
             'totalKriteria' => KriteriaPenilaian::count(),
-
-            'totalPrioritas' => '-',
-
+            'totalPrioritas' => $summary['calculated'],
+            'topPrioritas' => $summary['top'],
+            'lastUpdate' => $summary['last_update'],
+            'isComplete' => $summary['is_complete'],
         ];
 
         return view('admin.dashboard',$data);

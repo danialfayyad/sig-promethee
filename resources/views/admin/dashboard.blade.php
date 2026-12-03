@@ -17,7 +17,41 @@
             Sistem Informasi Geografis PROMETHEE &middot; Kabupaten Probolinggo
         </p>
     </div>
+    <div class="flex items-center gap-3">
+        <a href="{{ route('admin.promethee.index') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[var(--line)] bg-white text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            Kelola PROMETHEE
+        </a>
+        <form action="{{ route('admin.promethee.calculate') }}" method="POST" onsubmit="return confirm('Hitung ulang PROMETHEE II untuk seluruh kecamatan? Data peringkat akan diperbarui.')">
+            @csrf
+            <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white text-sm font-semibold shadow-sm transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182"/></svg>
+                Hitung Ulang PROMETHEE
+            </button>
+        </form>
+    </div>
 </div>
+
+@if(session('success'))
+    <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('success') }}</div>
+@endif
+@if(session('error'))
+    <div class="mb-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ session('error') }}</div>
+@endif
+
+@if(isset($topPrioritas) && $topPrioritas)
+    <div class="mb-6 rounded-2xl border border-amber-200 bg-amber-50/60 px-5 py-4 flex items-center justify-between gap-4">
+        <div>
+            <p class="text-xs font-mono-data uppercase tracking-wide text-amber-700/70">Prioritas Tertinggi Saat Ini</p>
+            <p class="font-display font-bold text-[var(--ink)] mt-1">{{ $topPrioritas->kecamatan->WADMKC ?? '—' }} <span class="font-mono-data text-sm font-normal text-slate-500">· Net Flow {{ number_format($topPrioritas->net_flow, 4) }}</span></p>
+            <p class="text-xs text-slate-500 mt-1">Peringkat #{{ $topPrioritas->peringkat }}</p>
+        </div>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500 text-white text-xs font-semibold">Prioritas 1</span>
+    </div>
+@endif
+@if(isset($lastUpdate) && $lastUpdate)
+    <p class="text-xs text-slate-400 mb-6">Terakhir dihitung: {{ \Carbon\Carbon::parse($lastUpdate)->translatedFormat('d F Y H:i') }} WIB · {{ $isComplete ? 'Lengkap' : 'Belum lengkap — beberapa kecamatan belum punya hasil' }}</p>
+@endif
 
 <!-- Cards Grid -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

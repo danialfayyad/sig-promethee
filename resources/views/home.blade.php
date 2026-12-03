@@ -2,6 +2,11 @@
 
 @section('title', 'SIG Fasilitas Kesehatan - Kabupaten Probolinggo')
 
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css">
+<style>.marker-cluster-small{background:rgba(13,140,126,.2)}.marker-cluster-small div{background:rgba(13,140,126,.85);color:#fff}.marker-cluster-medium{background:rgba(232,162,61,.2)}.marker-cluster-medium div{background:rgba(232,162,61,.9);color:#fff}.marker-cluster-large{background:rgba(232,96,74,.2)}.marker-cluster-large div{background:rgba(232,96,74,.9);color:#fff}</style>
+@endpush
 @section('content')
 
     {{-- Hero --}}
@@ -78,8 +83,8 @@
             </p>
 
             {{-- Search kecamatan — supaya user tidak perlu klik satu-satu di peta --}}
-            <div class="reveal is-visible mt-9 max-w-lg mx-auto" style="transition-delay:.15s">
-                <form action="#map-section" method="GET" class="flex items-center gap-2 glass rounded-full p-2 pl-5">
+            <div class="reveal is-visible mt-9 max-w-lg mx-auto relative" style="transition-delay:.15s">
+                <form action="#map-section" method="GET" class="flex items-center gap-2 glass rounded-full p-2 pl-5" onsubmit="return false">
                     <svg class="w-4 h-4 text-ink/40 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="7"/>
                         <path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
@@ -96,6 +101,7 @@
                         Cari
                     </button>
                 </form>
+                <div id="searchSuggest" class="hidden absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-[var(--line)] shadow-xl overflow-hidden z-20"></div>
                 <p class="text-xs text-ink/40 mt-2">24 kecamatan tersedia — hasil akan disorot langsung di peta</p>
             </div>
 
@@ -145,18 +151,29 @@
                     <span class="badge-live px-3 py-1 rounded-full bg-teal/10 text-teal-dark text-sm font-medium">Live Data</span>
                 </div>
 
-                {{-- Legenda gradasi warna prioritas --}}
+                {{-- Legenda + filter faskes --}}
                 <div class="px-6 py-4 border-b border-ink/10">
-                    <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data mb-2">Skala Prioritas (Net Flow Φ)</p>
-                    <div class="flex items-center gap-2">
-                        <span class="text-xs text-ink/50 shrink-0">Rendah</span>
-                        <div class="flex-1 h-2.5 rounded-full" style="background:linear-gradient(90deg, var(--teal), var(--leaf), var(--amber), var(--coral));"></div>
-                        <span class="text-xs text-ink/50 shrink-0">Tinggi</span>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="flex-1 min-w-[220px]">
+                            <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data mb-2">Skala Prioritas (Net Flow Φ)</p>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-ink/50 shrink-0">Rendah</span>
+                                <div class="flex-1 h-2.5 rounded-full" style="background:linear-gradient(90deg, var(--teal), var(--leaf), var(--amber), var(--coral));"></div>
+                                <span class="text-xs text-ink/50 shrink-0">Tinggi</span>
+                            </div>
+                            <p class="text-xs text-ink/40 mt-2">Coral = prioritas tertinggi · Teal = sudah terlayani. Klik wilayah di peta untuk detail.</p>
+                        </div>
+                        <div class="shrink-0">
+                            <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data mb-2">Filter Faskes <span id="faskesCount" class="normal-case text-ink/40"></span></p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" data-filter-jenis="all" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--line)] bg-[var(--teal)] text-white">Semua</button>
+                                <button type="button" data-filter-jenis="Puskesmas" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--line)] bg-white text-slate-600">Puskesmas</button>
+                                <button type="button" data-filter-jenis="Rumah Sakit Umum" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--line)] bg-white text-slate-600">RS</button>
+                                <button type="button" data-filter-jenis="Klinik Pratama" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--line)] bg-white text-slate-600">Klinik Pratama</button>
+                                <button type="button" data-filter-jenis="Klinik Utama" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--line)] bg-white text-slate-600">Klinik Utama</button>
+                            </div>
+                        </div>
                     </div>
-                    <p class="text-xs text-ink/40 mt-2">
-                        Warna pekat (coral) menandakan wilayah dengan prioritas peningkatan tertinggi;
-                        warna teduh (teal) menandakan wilayah yang relatif sudah lebih terlayani.
-                    </p>
                 </div>
 
                 <div class="grid lg:grid-cols-4">
