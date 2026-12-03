@@ -1,0 +1,103 @@
+{
+  "skills": {
+    "antislop": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "506ee47d8315ecab9783b889fd7ef2acc524e3c9e3c450b90abeefeae157965a",
+      "skillPath": "skills/antislop/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-code": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "b5a101fe3c2aa4ebce2ceb4e435ef80272b3b70cc6be647a6aa31fe02452102e",
+      "skillPath": "skills/antislop-code/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-copywriting": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "a962d0633adffc3dd03737c03c5d6ff0e4b77a13106752fd223849303130b0bd",
+      "skillPath": "skills/antislop-copywriting/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-human": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "a83ef62dbec64f7fd4366eadced55c2d7b4c9c95f8bb3a1d25b42f40fcebd244",
+      "skillPath": "skills/antislop-human/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-layoutmobile": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "c3f54f8a065e9c371a9c5bb5076b41fc06bbeaeaca125f35459a4b8b17be34f2",
+      "skillPath": "skills/antislop-layoutmobile/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-pixel": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "bf894fed1f6b2250cad539cc9de81cfff4a77fdacfae01b0165a900edb5a092c",
+      "skillPath": "skills/antislop-pixel/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "antislop-ui": {
+      "commit": "6437589dbe16b664f2f4e09ec93d66ab3452b3b5",
+      "computedHash": "09c3efcee47866061a1609e298068941eb1d35e73eea95ae67ea2453be3951a9",
+      "skillPath": "skills/antislop-ui/SKILL.md",
+      "source": "miqdadbadjuber/anti-slop",
+      "sourceType": "github"
+    },
+    "design-postgis-tables": {
+      "commit": "1aef6e452b97fae580d57677a807fd0d601ddc7b",
+      "computedHash": "6be506240a60a30f733c64128e150b1125f1b6f348d8f298a6ea4f0308b4010e",
+      "skillPath": "skills/design-postgis-tables/SKILL.md",
+      "source": "timescale/pg-aiguide",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "6e83444ffacecd38b93d1be8381967de84a427f6",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "laravel-best-practices": {
+      "commit": "7d886a5f256dae52cdbf24eaef58e1b42b1387ab",
+      "computedHash": "a92d7c727eaa27cb5153af54203ff6dbf283bf4b6b31aad6f6a12517b471a306",
+      "skillPath": ".ai/laravel/skill/laravel-best-practices/SKILL.md",
+      "source": "laravel/boost",
+      "sourceType": "github"
+    },
+    "postgis": {
+      "commit": "1f30fdb5ee67dc972fd193fa2738a4f5bd840c5d",
+      "computedHash": "8bc772b0cf02bada628d97d9f17d72a941e60f89a8deefde48e2964db835e799",
+      "skillPath": "doc/skills/postgis/SKILL.md",
+      "source": "postgis/postgis",
+      "sourceType": "github"
+    },
+    "postgres-patterns": {
+      "commit": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "computedHash": "758f1bbc01cd005b51e04dce9a8e2a5052fbc3b0aacc35de257080a4ecc91948",
+      "skillPath": "skills/postgres-patterns/SKILL.md",
+      "source": "affaan-m/ECC",
+      "sourceType": "github"
+    },
+    "spatie-laravel-php": {
+      "commit": "eca8f60254f87fb4b2afed002494c969ee144841",
+      "computedHash": "c15e18b408efd52a4cc1ef8357717fc5479cbb09718f25a4e6cebfe0d0087512",
+      "skillPath": "resources/boost/skills/spatie-laravel-php/SKILL.md",
+      "source": "spatie/guidelines-skills",
+      "sourceType": "github"
+    },
+    "tdd": {
+      "commit": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
