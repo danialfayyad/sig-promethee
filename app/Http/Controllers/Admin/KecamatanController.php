@@ -102,7 +102,9 @@ class KecamatanController extends Controller
             $data = array_combine($header, $row);
             $nama = trim($data['wadmkc'] ?? $data['kecamatan'] ?? '');
 
-            $kecamatan = Kecamatan::whereRaw('"WADMKC" ILIKE ?', [$nama])->first();
+            $kecamatan = DB::getDriverName() === 'pgsql'
+                ? Kecamatan::whereRaw('"WADMKC" ILIKE ?', [$nama])->first()
+                : Kecamatan::whereRaw('LOWER(WADMKC) LIKE LOWER(?)', [$nama])->first();
 
             if (! $kecamatan) {
                 $notFound[] = $nama ?: '(baris tanpa nama kecamatan)';

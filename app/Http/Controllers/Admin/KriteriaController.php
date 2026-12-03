@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kecamatan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class KriteriaController extends Controller
 {
@@ -38,6 +39,11 @@ class KriteriaController extends Controller
         $validated = $request->validate([
             'aksesibilitas' => ['nullable', 'numeric', 'min:0'],
         ]);
+
+        // Pastikan kolom legacy jumlah_faskes tetap terisi jika masih NOT NULL di PostgreSQL
+        if (Schema::hasColumn('kriteria_penilaian', 'jumlah_faskes')) {
+            $validated['jumlah_faskes'] = $kecamatan->fasilitasKesehatan()->count();
+        }
 
         $kecamatan->kriteriaPenilaian()->updateOrCreate(
             ['kecamatan_id' => $kecamatan->id],

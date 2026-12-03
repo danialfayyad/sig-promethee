@@ -24,12 +24,16 @@ Route::get('/api/kecamatan/{id}', [DashboardController::class, 'detail']);
 */
 
 Route::get('/api/geojson-probolinggo', function () {
+    $geomSelect = DB::getDriverName() === 'pgsql'
+        ? DB::raw('ST_AsGeoJSON(geom) as geojson')
+        : DB::raw('geom as geojson');
+
     $rows = DB::table('kecamatan')
         ->leftJoin('hasil_promethee', 'kecamatan.id', '=', 'hasil_promethee.kecamatan_id')
         ->select(
             'kecamatan.id',
             'kecamatan.WADMKC',
-            DB::raw('ST_AsGeoJSON(geom) as geojson'),
+            $geomSelect,
             'hasil_promethee.net_flow',
             'hasil_promethee.leaving_flow',
             'hasil_promethee.entering_flow',
@@ -95,15 +99,6 @@ Route::get('/api/faskes-data', function () {
         'features' => $features
     ]);
 });
-
-/*
-|--------------------------------------------------------------------------
-| CRUD Faskes
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/faskes/tambah', [FasilitasKesehatanController::class, 'create']);
-Route::post('/faskes/simpan', [FasilitasKesehatanController::class, 'store']);
 
 Route::get('/api/faskes/{id}', [DashboardController::class, 'detailFaskes']);
 

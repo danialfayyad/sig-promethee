@@ -22,16 +22,13 @@ Route::middleware(['auth', 'verified', 'is_admin'])
         Route::delete('/faskes/hapus-semua', [FasilitasKesehatanController::class, 'destroyAll'])
             ->name('faskes.destroyAll');
 
-        Route::get('/faskes/import', [FasilitasKesehatanController::class, 'importForm'])->name('faskes.import.form');
         Route::post('/faskes/import', [FasilitasKesehatanController::class, 'import'])->name('faskes.import');
-        Route::get('/faskes/template', [FasilitasKesehatanController::class, 'downloadTemplate'])->name('faskes.template');
 
         Route::resource('faskes', FasilitasKesehatanController::class)
-            ->except(['create'])
+            ->only(['index', 'store', 'update', 'destroy'])
             ->parameters(['faskes' => 'faskes']);
 
         Route::get('/kecamatan', [AdminKecamatanController::class, 'index'])->name('kecamatan.index');
-        Route::get('/kecamatan/create', [AdminKecamatanController::class, 'create'])->name('kecamatan.create');
         Route::post('/kecamatan', [AdminKecamatanController::class, 'store'])->name('kecamatan.store');
         Route::put('/kecamatan/{kecamatan}', [AdminKecamatanController::class, 'update'])->name('kecamatan.update');
         Route::post('/kecamatan/import', [AdminKecamatanController::class, 'import'])->name('kecamatan.import');

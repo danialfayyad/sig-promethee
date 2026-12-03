@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Kecamatan;
 use App\Models\FasilitasKesehatan;
-use App\Models\KriteriaPenilaian;
 use App\Models\HasilPromethee;
+use App\Models\Kecamatan;
+use App\Models\KriteriaPenilaian;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
@@ -25,7 +25,9 @@ class DashboardController extends Controller
 
     public function detail($id)
     {
-        $kecamatan = Kecamatan::findOrFail($id);
+        $kecamatan = Kecamatan::withCount('fasilitasKesehatan')
+            ->withSum('fasilitasKesehatan', 'jumlah_tenaga_medis')
+            ->findOrFail($id);
 
         $kriteria = KriteriaPenilaian::where('kecamatan_id', $id)->first();
 
@@ -35,15 +37,14 @@ class DashboardController extends Controller
             : null;
 
         return response()->json([
-            'nama'          => $kecamatan->WADMKC,
-            'penduduk'      => $kriteria->jumlah_penduduk ?? null,
-            'kepadatan'     => $kriteria->kepadatan_penduduk ?? null,
-            'jumlah_faskes' => $kriteria->jumlah_faskes
-                ?? FasilitasKesehatan::where('kecamatan_id', $id)->count(),
-            'tenaga_medis'  => $kriteria->jumlah_tenaga_medis ?? null,
+            'nama' => $kecamatan->WADMKC,
+            'penduduk' => $kecamatan->jumlah_penduduk ?? null,
+            'kepadatan' => $kecamatan->kepadatan_penduduk ?? null,
+            'jumlah_faskes' => $kecamatan->fasilitas_kesehatan_count,
+            'tenaga_medis' => (int) ($kecamatan->fasilitas_kesehatan_sum_jumlah_tenaga_medis ?? 0),
             'aksesibilitas' => $kriteria->aksesibilitas ?? null,
-            'net_flow'      => $hasil->net_flow ?? null,
-            'peringkat'          => $hasil->peringkat ?? null,
+            'net_flow' => $hasil->net_flow ?? null,
+            'peringkat' => $hasil->peringkat ?? null,
         ]);
     }
 
@@ -52,11 +53,11 @@ class DashboardController extends Controller
         $faskes = FasilitasKesehatan::with('kecamatan')->findOrFail($id);
 
         return response()->json([
-            'nama'       => $faskes->nama_faskes,
-            'jenis'      => $faskes->jenis,
-            'kecamatan'  => $faskes->kecamatan->WADMKC,
-            'latitude'   => $faskes->latitude,
-            'longitude'  => $faskes->longitude,
+            'nama' => $faskes->nama_faskes,
+            'jenis' => $faskes->jenis,
+            'kecamatan' => $faskes->kecamatan->WADMKC,
+            'latitude' => $faskes->latitude,
+            'longitude' => $faskes->longitude,
         ]);
     }
 }

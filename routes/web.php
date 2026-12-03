@@ -19,7 +19,7 @@ use App\Http\Controllers\KecamatanController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/dashboard', function () {
-    return view('dashboard-user');
+    return redirect()->route('kecamatan.ranking');
 })->name('dashboard.user');
 
 /*

@@ -29,7 +29,9 @@ class FaskesImport implements ToModel, WithHeadingRow
             'jumlah_tenaga_medis' => $row['jumlah_tenaga_medis'] ?? 0,
             'latitude'            => $lat,
             'longitude'           => $lon,
-            'geom'                => DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)"),
+            'geom'                => DB::getDriverName() === 'pgsql'
+                ? DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)")
+                : null,
         ]);
     }
 }

@@ -14,14 +14,20 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('kecamatan', function (Blueprint $table) {
-        $table->id();
-        $table->string('nama_kecamatan');
-        $table->string('kode_wilayah')->nullable();
-        $table->timestamps();
-    });
-    // Tambahkan kolom geometri lewat raw statement
-    DB::statement('ALTER TABLE kecamatan ADD COLUMN geom geometry(MultiPolygon, 4326)');
+            $table->id();
+            $table->string('WADMKC')->nullable();
+            $table->string('NAMOBJ')->nullable();
+            $table->string('nama_kecamatan')->nullable();
+            $table->string('kode_wilayah')->nullable();
+            if (DB::getDriverName() !== 'pgsql') {
+                $table->text('geom')->nullable();
+            }
+            $table->timestamps();
+        });
 
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement('ALTER TABLE kecamatan ADD COLUMN geom geometry(MultiPolygon, 4326)');
+        }
     }
 
     /**

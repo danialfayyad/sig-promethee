@@ -14,10 +14,10 @@ return new class extends Migration
         Schema::create('kriteria_penilaian', function (Blueprint $table) {
             $table->id();
             $table->foreignId('kecamatan_id')->constrained('kecamatan')->onDelete('cascade');
-            $table->integer('jumlah_penduduk');
-            $table->decimal('kepadatan_penduduk', 12, 2);
-            $table->integer('jumlah_faskes');
-            $table->integer('jumlah_tenaga_medis');
+            $table->integer('jumlah_penduduk')->default(0);
+            $table->decimal('kepadatan_penduduk', 12, 2)->default(0);
+            $table->integer('jumlah_faskes')->default(0);
+            $table->integer('jumlah_tenaga_medis')->default(0);
             $table->decimal('aksesibilitas', 8, 2); // rata-rata jarak Euclidean (km)
             $table->timestamps();
         });

@@ -50,7 +50,9 @@ class FasilitasKesehatanController extends Controller
             'jumlah_tenaga_medis' => $validated['jumlah_tenaga_medis'],
             'latitude'            => $lat,
             'longitude'           => $lon,
-            'geom'                => DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)"),
+            'geom'                => DB::getDriverName() === 'pgsql'
+                ? DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)")
+                : null,
         ]);
 
         return redirect()
@@ -85,7 +87,9 @@ class FasilitasKesehatanController extends Controller
 
         $lon = (float) $validated['longitude'];
         $lat = (float) $validated['latitude'];
-        $validated['geom'] = DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)");
+        $validated['geom'] = DB::getDriverName() === 'pgsql'
+            ? DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)")
+            : null;
 
         $faskes->update($validated);
 

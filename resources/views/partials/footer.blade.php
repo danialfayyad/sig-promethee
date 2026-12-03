@@ -32,8 +32,8 @@
             <div class="flex flex-col gap-2 text-sm">
                 <a href="{{ route('home') }}" class="text-ink/55 hover:text-teal-dark transition-colors">Beranda</a>
                 <a href="{{ route('dashboard.user') }}" class="text-ink/55 hover:text-teal-dark transition-colors">Dashboard</a>
-                <a href="#map-section" class="text-ink/55 hover:text-teal-dark transition-colors">Peta Fasilitas</a>
-                <a href="#" class="text-ink/55 hover:text-teal-dark transition-colors">Hasil PROMETHEE</a>
+                <a href="{{ route('home') }}#map-section" class="text-ink/55 hover:text-teal-dark transition-colors">Peta Fasilitas</a>
+                <a href="{{ route('kecamatan.ranking') }}" class="text-ink/55 hover:text-teal-dark transition-colors">Hasil PROMETHEE</a>
             </div>
         </div>
 

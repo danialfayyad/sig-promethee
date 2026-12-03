@@ -45,6 +45,7 @@
                 <span class="text-teal-dark">📋</span> Nilai Kriteria Penilaian
             </h2>
 
+            @php $weights = config('promethee.weights'); @endphp
             <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
 
                 <div class="reveal stat-card glass rounded-2xl p-5">
@@ -57,7 +58,7 @@
                     <h3 class="font-mono-data text-2xl font-semibold text-teal mt-1">
                         {{ isset($kecamatan->jumlah_penduduk) ? number_format($kecamatan->jumlah_penduduk, 0, ',', '.') : '-' }}
                     </h3>
-                    <p class="text-xs text-ink/40 mt-1">jiwa · bobot 0.20</p>
+                    <p class="text-xs text-ink/40 mt-1">jiwa · bobot {{ number_format($weights['jumlah_penduduk'] ?? 0.20, 2) }}</p>
                 </div>
 
                 <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.05s">
@@ -70,7 +71,7 @@
                     <h3 class="font-mono-data text-2xl font-semibold text-teal mt-1">
                         {{ isset($kecamatan->kepadatan_penduduk) ? number_format($kecamatan->kepadatan_penduduk, 1, ',', '.') : '-' }}
                     </h3>
-                    <p class="text-xs text-ink/40 mt-1">jiwa/km² · bobot 0.15</p>
+                    <p class="text-xs text-ink/40 mt-1">jiwa/km² · bobot {{ number_format($weights['kepadatan_penduduk'] ?? 0.15, 2) }}</p>
                 </div>
 
                 <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.1s">
@@ -83,7 +84,7 @@
                     <h3 class="font-mono-data text-2xl font-semibold text-coral mt-1">
                         {{ $kecamatan->jumlah_faskes ?? '-' }}
                     </h3>
-                    <p class="text-xs text-ink/40 mt-1">unit · bobot 0.25</p>
+                    <p class="text-xs text-ink/40 mt-1">unit · bobot {{ number_format($weights['jumlah_faskes'] ?? 0.25, 2) }}</p>
                 </div>
 
                 <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.15s">
@@ -97,7 +98,7 @@
                     <h3 class="font-mono-data text-2xl font-semibold text-leaf mt-1">
                         {{ $kecamatan->jumlah_tenaga_medis ?? '-' }}
                     </h3>
-                    <p class="text-xs text-ink/40 mt-1">orang · bobot 0.20</p>
+                    <p class="text-xs text-ink/40 mt-1">orang · bobot {{ number_format($weights['jumlah_tenaga_medis'] ?? 0.20, 2) }}</p>
                 </div>
 
                 <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.2s">
@@ -110,7 +111,7 @@
                     <h3 class="font-mono-data text-2xl font-semibold text-amber mt-1">
                         {{ isset($kecamatan->aksesibilitas) ? number_format($kecamatan->aksesibilitas, 2, ',', '.') : '-' }}
                     </h3>
-                    <p class="text-xs text-ink/40 mt-1">km ke puskesmas · bobot 0.20</p>
+                    <p class="text-xs text-ink/40 mt-1">km ke puskesmas · bobot {{ number_format($weights['aksesibilitas'] ?? 0.20, 2) }}</p>
                 </div>
 
             </div>

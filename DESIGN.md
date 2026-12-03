@@ -5,32 +5,34 @@ description: "Framework-agnostic design rules for web and mobile app implementat
 # ─── Colors ───────────────────────────────────────────────
 colors:
   # Brand
-  primary:       "#007d9c"
-  primaryStrong: "#164e63"
-  primarySoft:   "#67e8f9"
-  accent:        "#0891b2"
+  primary:       "#0D8C7E"
+  primaryStrong: "#076358"
+  primarySoft:   "#CFEAE5"
+  accent:        "#E8604A"
 
   # Surfaces
-  surface:       "#f0fbfd"
-  surfaceMuted:  "#d4f3f8"
+  surface:       "#F3F9F7"
+  surfaceMuted:  "#FFFFFF"
 
   # Text & Border
-  text:          "#0d1117"
-  border:        "#0e2d3d"
+  text:          "#0F2C2C"
+  textSoft:      "#3F5F5B"
+  border:        "#E1EEEB"
 
-  # Feedback
-  success:       "#16A34A"
-  warning:       "#D97706"
-  danger:        "#DC2626"
+  # Feedback & Map Scale
+  success:       "#2FAE66"
+  warning:       "#E8A23D"
+  danger:        "#E8604A"
+  info:          "#4E8FD1"
 
 # ─── Typography ───────────────────────────────────────────
 typography:
-  family:        "Atkinson Hyperlegible, system-ui, sans-serif"
-  displayFamily: "Atkinson Hyperlegible, system-ui, sans-serif"
-  monoFamily:    "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
-  source:        "Optional Google Font: https://fonts.google.com/specimen/Atkinson+Hyperlegible"
-  weights:       "400, 700"
-  defaultWeight: 700
+  family:        "Inter, system-ui, sans-serif"
+  displayFamily: "Space Grotesk, Inter, system-ui, sans-serif"
+  monoFamily:    "JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+  source:        "Google Fonts: Inter, Space Grotesk, JetBrains Mono"
+  weights:       "400, 500, 600, 700, 800"
+  defaultWeight: 600
   tone:          "sans"
 
 # Spacing
@@ -95,11 +97,11 @@ This file is a portable design skill. Any AI or engineer should be able to read 
 7. Verify desktop and mobile before finishing.
 
 ## Visual Direction
-- Color direction: Ocean - Clean cyan UI.
-- Typography direction: Accessible UI - High-legibility flows.
-- Style direction: Bento - Hero-led modular cards with product-focused hierarchy
-- References: Bento SaaS hero sections, macOS product cards, Apple feature grids.
-- Visual style: Ocean color direction, Accessible UI typography, Bento style.
+- Color direction: Mint & Teal (`#F3F9F7` surface, `#0D8C7E` primary, `#E8604A` priority coral).
+- Typography direction: Geometric Display + Clean Sans + Monospace Data (`Space Grotesk`, `Inter`, `JetBrains Mono`).
+- Style direction: Bento & Glassmorphism — Hero-led modular cards with interactive Leaflet choropleth focus.
+- References: Modern civic/health GIS dashboards, Bento SaaS hero sections, macOS product cards.
+- Visual style: Mint/Teal color direction, Space Grotesk + Inter + JetBrains Mono typography, Bento style.
 
 ## Style System: Bento
 Use Bento to turn a product page into a composed system of strong hero modules, purposeful cards, media previews, metrics, and feature blocks. The target is a modern product interface: one memorable first-viewport module, then a grid of varied cards that make the product easier to understand. Bento is not a generic equal-card grid and it must never remove real content.
@@ -173,24 +175,21 @@ Use Bento to turn a product page into a composed system of strong hero modules, 
 Use semantic tokens first. Raw values from frontmatter are source values, not permission to scatter hex codes or one-off sizes through implementation.
 
 ### Color
-- Primary action color: #007d9c.
-- Strong primary: #164e63. Use for high-emphasis text, selected state, or strong borders.
-- Soft primary: #67e8f9. Use for subtle surfaces, selected backgrounds, or calm highlights.
-- Surface: #f0fbfd.
-- Muted surface: #d4f3f8.
-- Text: #0d1117.
-- Border: #0e2d3d.
-- Success, warning, and danger are semantic states. Pair them with labels, icons, or position; never rely on color alone.
-- When moving from a dark theme to a light or warm theme, update inherited light text classes such as white, muted-white, or low-opacity foregrounds.
-- Do not apply one warm/cream/brown palette across the entire page without contrast, hierarchy, and content anchors.
+- Primary action color: #0D8C7E (`teal`).
+- Strong primary: #076358 (`teal-dark`). Use for high-emphasis links, hover states, or strong contrast.
+- Soft primary: #CFEAE5 (`teal-light`). Use for subtle surfaces, chips, or calm highlights.
+- Surface: #F3F9F7 (`mint`) for public background, #FFFFFF (`paper`) for elevated cards, #F4F7F8 for admin surface.
+- Text: #0F2C2C (`ink`) and #3F5F5B (`ink-soft`).
+- Border: #E1EEEB (`line`).
+- Semantic & Choropleth Scale: `#0D8C7E` (low priority / served), `#2FAE66` (`leaf`), `#E8A23D` (`amber`), `#E8604A` (`coral` / highest priority), `#4E8FD1` (`sky`). Pair with labels or badges; never rely on color alone.
+- When moving between sections or dark/light accents, preserve readable text/background contrast.
 
 ### Text Selection
-- Use this style-specific `::selection` treatment for Bento. It should follow the selected color tokens and stay readable.
+- Use this style-specific `::selection` treatment matching the Mint/Teal palette:
 ```css
-/* Bento selection: solid module highlight. */
 ::selection {
-  background-color: #164e63;
-  color: #f0fbfd;
+  background-color: rgba(13, 140, 126, 0.25);
+  color: #0F2C2C;
   text-shadow: none;
 }
 ```
@@ -204,11 +203,10 @@ Use semantic tokens first. Raw values from frontmatter are source values, not pe
 - Do not finish with invisible text, hidden CTAs, empty hero areas, or decorative backgrounds replacing product content.
 
 ### Typography
-- Primary family: Atkinson Hyperlegible, system-ui, sans-serif.
-- Display family: Atkinson Hyperlegible, system-ui, sans-serif.
-- Monospace family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace.
-- Allowed weights: 400, 700.
-- Default UI weight: 700.
+- Primary family: `Inter, system-ui, sans-serif` (`font-sans`).
+- Display family: `Space Grotesk, Inter, system-ui, sans-serif` (`font-display`).
+- Monospace data family: `JetBrains Mono, ui-monospace, monospace` (`font-mono-data`) for Net Flow, Phi+, Phi-, coordinates, and counts.
+- Allowed weights: 400, 500, 600, 700, 800.
 - Keep heading levels semantic. Visual size must follow layout importance, not HTML heading number.
 - Keep letter spacing at 0 by default. Use uppercase labels sparingly and only for short metadata.
 
