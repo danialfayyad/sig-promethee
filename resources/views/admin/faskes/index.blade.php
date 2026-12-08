@@ -75,13 +75,21 @@
                             </span>
                         </td>
                         <td class="p-3.5 text-ink-soft">{{ $item->kecamatan->WADMKC ?? '-' }}</td>
-                        <td class="p-3.5 text-right font-mono-data text-xs">{{ $item->jumlah_tenaga_medis ?? 0 }}</td>
+                        <td class="p-3.5 text-right font-mono-data text-xs">
+                            @if($item->ikut_puskesmas_induk)
+                                <span class="inline-flex px-2 py-0.5 rounded bg-mint border border-line text-[11px] font-sans text-ink-soft">
+                                    Ikut Puskesmas induk
+                                </span>
+                            @else
+                                {{ $item->jumlah_tenaga_medis ?? 0 }}
+                            @endif
+                        </td>
                         <td class="p-3.5 font-mono-data text-xs text-ink-soft">{{ $item->latitude }}</td>
                         <td class="p-3.5 font-mono-data text-xs text-ink-soft">{{ $item->longitude }}</td>
                         <td class="p-3.5 text-center">
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button"
-                                        onclick="openEditFaskesModal({{ $item->id }}, '{{ addslashes($item->nama_faskes) }}', '{{ addslashes($item->jenis) }}', {{ $item->kecamatan_id ?? 0 }}, {{ $item->jumlah_tenaga_medis ?? 0 }}, '{{ $item->latitude }}', '{{ $item->longitude }}')"
+                                        onclick="openEditFaskesModal({{ $item->id }}, '{{ addslashes($item->nama_faskes) }}', '{{ addslashes($item->jenis) }}', {{ $item->kecamatan_id ?? 0 }}, {{ $item->jumlah_tenaga_medis ?? 0 }}, {{ $item->ikut_puskesmas_induk ? 'true' : 'false' }}, '{{ $item->latitude }}', '{{ $item->longitude }}')"
                                         class="inline-flex items-center justify-center min-h-[36px] px-3 py-1.5 bg-mint hover:bg-teal-dark hover:text-white text-teal-dark border border-line rounded-lg text-xs font-semibold transition-colors">
                                     Edit
                                 </button>
@@ -154,7 +162,7 @@
                         </button>
                     </form>
                     <p class="text-[11px] text-ink-soft mt-1.5">
-                        Kolom: <code>nama_faskes, jenis, kecamatan, jumlah_tenaga_medis, latitude, longitude</code>.
+                        Kolom: <code>nama_faskes, jenis, kecamatan, jumlah_tenaga_medis, ikut_puskesmas_induk, latitude, longitude</code> (kolom <code>ikut_puskesmas_induk</code> opsional: <code>1</code>/<code>0</code>).
                     </p>
                 </div>
 
@@ -190,9 +198,10 @@
 
                         <div>
                             <label for="jenis_faskes" class="block text-xs font-semibold text-ink-soft mb-1.5">Jenis Faskes</label>
-                            <select id="jenis_faskes" name="jenis" class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                            <select id="jenis_faskes" name="jenis" onchange="handleJenisChange('add')" class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
                                 <option>Rumah Sakit Umum</option>
                                 <option>Puskesmas</option>
+                                <option>Puskesmas Pembantu</option>
                                 <option>Klinik Utama</option>
                                 <option>Klinik Pratama</option>
                             </select>
@@ -210,7 +219,13 @@
                         <div>
                             <label for="jumlah_tenaga_medis" class="block text-xs font-semibold text-ink-soft mb-1.5">Jumlah Tenaga Medis</label>
                             <input id="jumlah_tenaga_medis" type="number" name="jumlah_tenaga_medis" min="0" value="0" required
-                                   class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm font-mono-data text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                                   class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm font-mono-data text-ink disabled:bg-mint/70 disabled:text-ink-soft focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                            <label for="ikut_puskesmas_induk" class="mt-2 inline-flex items-start gap-2 text-xs text-ink-soft cursor-pointer">
+                                <input id="ikut_puskesmas_induk" type="checkbox" name="ikut_puskesmas_induk" value="1"
+                                       onchange="toggleIkutInduk('add')"
+                                       class="mt-0.5 rounded border-line text-teal-dark focus:ring-teal-dark">
+                                <span>Tenaga medis mengikuti Puskesmas induk <span class="block text-[11px] text-ink-soft/80">Tidak dihitung ulang di total kecamatan (anti double counting).</span></span>
+                            </label>
                         </div>
                     </div>
 
@@ -285,6 +300,7 @@
                         <select id="edit_jenis" name="jenis" class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
                             <option>Rumah Sakit Umum</option>
                             <option>Puskesmas</option>
+                            <option>Puskesmas Pembantu</option>
                             <option>Klinik Utama</option>
                             <option>Klinik Pratama</option>
                         </select>
@@ -300,7 +316,13 @@
                     <div>
                         <label for="edit_jumlah_tenaga_medis" class="block text-xs font-semibold text-ink-soft mb-1.5">Jumlah Tenaga Medis</label>
                         <input type="number" id="edit_jumlah_tenaga_medis" name="jumlah_tenaga_medis" min="0" required
-                               class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm font-mono-data text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                               class="w-full min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm font-mono-data text-ink disabled:bg-mint/70 disabled:text-ink-soft focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                        <label for="edit_ikut_puskesmas_induk" class="mt-2 inline-flex items-start gap-2 text-xs text-ink-soft cursor-pointer">
+                            <input id="edit_ikut_puskesmas_induk" type="checkbox" name="ikut_puskesmas_induk" value="1"
+                                   onchange="toggleIkutInduk('edit')"
+                                   class="mt-0.5 rounded border-line text-teal-dark focus:ring-teal-dark">
+                            <span>Tenaga medis mengikuti Puskesmas induk <span class="block text-[11px] text-ink-soft/80">Tidak dihitung ulang di total kecamatan (anti double counting).</span></span>
+                        </label>
                     </div>
                 </div>
 
@@ -531,11 +553,38 @@ function toggleModal(modalId) {
     }
 }
 
-function openEditFaskesModal(id, nama, jenis, kecamatanId, tenagaMedis, lat, lng) {
+function toggleIkutInduk(prefix) {
+    const isEdit = prefix === 'edit';
+    const cb = document.getElementById(isEdit ? 'edit_ikut_puskesmas_induk' : 'ikut_puskesmas_induk');
+    const input = document.getElementById(isEdit ? 'edit_jumlah_tenaga_medis' : 'jumlah_tenaga_medis');
+    if (!cb || !input) return;
+
+    if (cb.checked) {
+        input.value = 0;
+        input.disabled = true;
+        input.required = false;
+    } else {
+        input.disabled = false;
+        input.required = true;
+    }
+}
+
+function handleJenisChange(prefix) {
+    if (prefix !== 'add') return;
+    const jenis = document.getElementById('jenis_faskes')?.value;
+    const cb = document.getElementById('ikut_puskesmas_induk');
+    if (!cb) return;
+    cb.checked = jenis === 'Puskesmas Pembantu';
+    toggleIkutInduk('add');
+}
+
+function openEditFaskesModal(id, nama, jenis, kecamatanId, tenagaMedis, ikutInduk, lat, lng) {
     document.getElementById('edit_nama_faskes').value = nama;
     document.getElementById('edit_jenis').value = jenis;
     document.getElementById('edit_kecamatan_id').value = kecamatanId;
     document.getElementById('edit_jumlah_tenaga_medis').value = tenagaMedis;
+    document.getElementById('edit_ikut_puskesmas_induk').checked = Boolean(ikutInduk);
+    toggleIkutInduk('edit');
     document.getElementById('edit_latitude').value = lat;
     document.getElementById('edit_longitude').value = lng;
 

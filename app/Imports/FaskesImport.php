@@ -53,7 +53,9 @@ class FaskesImport implements ToModel, WithHeadingRow
         }
 
         $jenis = trim((string) ($row['jenis'] ?? '')) ?: 'Puskesmas';
-        $nakes = isset($row['jumlah_tenaga_medis']) && is_numeric($row['jumlah_tenaga_medis'])
+        $rawIkutInduk = strtolower(trim((string) ($row['ikut_puskesmas_induk'] ?? '')));
+        $ikutInduk = in_array($rawIkutInduk, ['1', 'true', 'ya', 'yes'], true);
+        $nakes = (! $ikutInduk && isset($row['jumlah_tenaga_medis']) && is_numeric($row['jumlah_tenaga_medis']))
             ? max(0, (int) $row['jumlah_tenaga_medis'])
             : 0;
 
@@ -64,6 +66,7 @@ class FaskesImport implements ToModel, WithHeadingRow
             'jenis' => $jenis,
             'kecamatan_id' => $kecamatan->id,
             'jumlah_tenaga_medis' => $nakes,
+            'ikut_puskesmas_induk' => $ikutInduk,
             'latitude' => $lat,
             'longitude' => $lon,
             'geom' => DB::getDriverName() === 'pgsql'

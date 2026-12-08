@@ -121,6 +121,44 @@ class AdminRoutesTest extends TestCase
         $this->assertSame(1, $import->skipped);
     }
 
+    public function test_faskes_ikut_puskesmas_induk_forces_zero_nakes_in_crud_and_import(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $kec = Kecamatan::create(['WADMKC' => 'Sukapura', 'jumlah_penduduk' => 20162, 'kepadatan_penduduk' => 198]);
+
+        $this->actingAs($admin)->post('/admin/faskes', [
+            'nama_faskes' => 'Pustu Ngadisari',
+            'jenis' => 'Puskesmas Pembantu',
+            'kecamatan_id' => $kec->id,
+            'jumlah_tenaga_medis' => 15,
+            'ikut_puskesmas_induk' => '1',
+            'latitude' => -7.91,
+            'longitude' => 112.97,
+        ])->assertRedirect(route('admin.faskes.index'));
+
+        $this->assertDatabaseHas('fasilitas_kesehatan', [
+            'nama_faskes' => 'Pustu Ngadisari',
+            'jenis' => 'Puskesmas Pembantu',
+            'jumlah_tenaga_medis' => 0,
+            'ikut_puskesmas_induk' => true,
+        ]);
+
+        $import = new FaskesImport;
+        $importedPustu = $import->model([
+            'nama_faskes' => 'Pustu Wonotoro',
+            'jenis' => 'Puskesmas Pembantu',
+            'kecamatan' => 'Sukapura',
+            'jumlah_tenaga_medis' => 9,
+            'ikut_puskesmas_induk' => '1',
+            'latitude' => -7.90,
+            'longitude' => 112.98,
+        ]);
+
+        $this->assertNotNull($importedPustu);
+        $this->assertTrue($importedPustu->ikut_puskesmas_induk);
+        $this->assertSame(0, $importedPustu->jumlah_tenaga_medis);
+    }
+
     public function test_database_seeder_runs_cleanly(): void
     {
         $this->seed(DatabaseSeeder::class);

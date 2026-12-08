@@ -21,9 +21,10 @@ class PrometheeController extends Controller
 
         $weights = config('promethee.weights');
         $directions = config('promethee.directions');
-        $preference = config('promethee.preference', 'usual');
+        $preference = config('promethee.preference', 'proposal');
+        $stats = $service->descriptiveStats($preference);
 
-        return view('admin.promethee.index', compact('summary', 'results', 'weights', 'directions', 'preference'));
+        return view('admin.promethee.index', compact('summary', 'results', 'weights', 'directions', 'preference', 'stats'));
     }
 
     public function calculate(Request $request, PrometheeService $service)
@@ -37,19 +38,29 @@ class PrometheeController extends Controller
                 'weights.jumlah_faskes' => ['required', 'numeric', 'min:0', 'max:1'],
                 'weights.jumlah_tenaga_medis' => ['required', 'numeric', 'min:0', 'max:1'],
                 'weights.aksesibilitas' => ['required', 'numeric', 'min:0', 'max:1'],
-                'preference' => ['nullable', 'in:usual,vshape'],
+                'preference' => ['nullable', 'in:proposal,usual,vshape'],
             ]);
 
             $customWeights = array_map('floatval', $validated['weights']);
             $preference = $validated['preference'] ?? null;
         } else {
-            $preference = $request->input('preference');
+            $validated = $request->validate([
+                'preference' => ['nullable', 'in:proposal,usual,vshape'],
+            ]);
+            $preference = $validated['preference'] ?? null;
         }
 
         try {
             $out = $service->calculate($customWeights, $preference);
 
-            $message = "Perhitungan PROMETHEE II ({$out['preference']}) berhasil: {$out['count']} kecamatan dianalisis.";
+            $modeLabels = [
+                'proposal' => 'Kombinasi Proposal (Tipe III, IV, V)',
+                'usual' => 'Usual (Tipe I)',
+                'vshape' => 'V-Shape (Tipe III)',
+            ];
+            $modeLabel = $modeLabels[$out['preference']] ?? $out['preference'];
+
+            $message = "Perhitungan PROMETHEE II ({$modeLabel}) berhasil: {$out['count']} kecamatan dianalisis.";
             if (count($out['missing_akses']) > 0) {
                 $message .= ' Catatan: '.count($out['missing_akses']).' kecamatan belum mengisi aksesibilitas ('.implode(', ', $out['missing_akses']).').';
             }

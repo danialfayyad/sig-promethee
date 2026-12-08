@@ -109,6 +109,10 @@
                                     class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border border-line bg-paper text-ink-soft hover:bg-mint transition-colors">
                                 Puskesmas
                             </button>
+                            <button type="button" data-filter-jenis="Puskesmas Pembantu" aria-pressed="false"
+                                    class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border border-line bg-paper text-ink-soft hover:bg-mint transition-colors">
+                                Puskesmas Pembantu
+                            </button>
                             <button type="button" data-filter-jenis="Rumah Sakit Umum" aria-pressed="false"
                                     class="min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold border border-line bg-paper text-ink-soft hover:bg-mint transition-colors">
                                 Rumah Sakit

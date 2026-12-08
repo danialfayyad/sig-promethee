@@ -40,8 +40,51 @@ return [
     |--------------------------------------------------------------------------
     | Fungsi Preferensi
     |--------------------------------------------------------------------------
-    | Saat ini pakai Tipe I (Usual): P(a,b)=1 jika a lebih baik dari b.
-    | Opsi lain: 'vshape' dengan threshold = range kriteria.
+    | Mode yang didukung:
+    | - 'proposal' : kombinasi per-kriteria sesuai Tabel 2.3 & 3.4 Proposal
+    |                (Tipe III V-Shape, Tipe IV Level, Tipe V Linear+Indifference)
+    | - 'usual'    : Tipe I (Usual) untuk seluruh kriteria
+    | - 'vshape'   : Tipe III (V-Shape) global berbasis range kriteria
     */
-    'preference' => env('PROMETHEE_PREFERENCE', 'usual'),
+    'preference' => env('PROMETHEE_PREFERENCE', 'proposal'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Konfigurasi Fungsi Preferensi per Kriteria (Mode 'proposal')
+    |--------------------------------------------------------------------------
+    | Menurunkan parameter p dari std(X) atau range(X) dan q = q_ratio * p
+    | sesuai Persamaan (3.1) dan Tabel 2.3 / Tabel 3.4 Proposal Skripsi.
+    */
+    'criteria_preferences' => [
+        'jumlah_penduduk' => [
+            'type' => 'vshape',
+            'basis' => 'range',
+            'q_ratio' => 0.0,
+            'label' => 'V-Shape (Tipe III)',
+        ],
+        'kepadatan_penduduk' => [
+            'type' => 'linear_indifference',
+            'basis' => 'std',
+            'q_ratio' => 0.2,
+            'label' => 'Linear + Indifference (Tipe V)',
+        ],
+        'jumlah_faskes' => [
+            'type' => 'level',
+            'basis' => 'range',
+            'q_ratio' => 0.2,
+            'label' => 'Level Criterion (Tipe IV)',
+        ],
+        'jumlah_tenaga_medis' => [
+            'type' => 'vshape',
+            'basis' => 'range',
+            'q_ratio' => 0.0,
+            'label' => 'V-Shape (Tipe III)',
+        ],
+        'aksesibilitas' => [
+            'type' => 'linear_indifference',
+            'basis' => 'std',
+            'q_ratio' => 0.2,
+            'label' => 'Linear + Indifference (Tipe V)',
+        ],
+    ],
 ];

@@ -139,7 +139,11 @@
                             <p class="text-xs text-ink-soft mt-0.5">{{ $f->jenis ?? 'Fasilitas Kesehatan' }}</p>
                         </div>
                         <div class="text-xs text-ink-soft">
-                            Tenaga Medis: <strong class="font-mono-data text-ink">{{ $f->jumlah_tenaga_medis ?? 0 }} orang</strong>
+                            @if($f->ikut_puskesmas_induk)
+                                Tenaga Medis: <span class="font-medium text-ink">Mengikuti Puskesmas induk</span>
+                            @else
+                                Tenaga Medis: <strong class="font-mono-data text-ink">{{ $f->jumlah_tenaga_medis ?? 0 }} orang</strong>
+                            @endif
                         </div>
                     </div>
                 @empty

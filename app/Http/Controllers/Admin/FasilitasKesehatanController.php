@@ -37,11 +37,14 @@ class FasilitasKesehatanController extends Controller
 
     public function store(Request $request)
     {
+        $ikutInduk = $request->boolean('ikut_puskesmas_induk');
+
         $validated = $request->validate([
             'nama_faskes' => ['required', 'string', 'max:255'],
             'jenis' => ['required', 'string'],
             'kecamatan_id' => ['nullable', 'exists:kecamatan,id'],
-            'jumlah_tenaga_medis' => ['required', 'integer', 'min:0'],
+            'jumlah_tenaga_medis' => [$ikutInduk ? 'nullable' : 'required', 'integer', 'min:0'],
+            'ikut_puskesmas_induk' => ['nullable', 'boolean'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
@@ -60,7 +63,8 @@ class FasilitasKesehatanController extends Controller
             'nama_faskes' => $validated['nama_faskes'],
             'jenis' => $validated['jenis'],
             'kecamatan_id' => $kecamatanId,
-            'jumlah_tenaga_medis' => $validated['jumlah_tenaga_medis'],
+            'jumlah_tenaga_medis' => $ikutInduk ? 0 : (int) $validated['jumlah_tenaga_medis'],
+            'ikut_puskesmas_induk' => $ikutInduk,
             'latitude' => $lat,
             'longitude' => $lon,
             'geom' => DB::getDriverName() === 'pgsql'
@@ -102,6 +106,7 @@ class FasilitasKesehatanController extends Controller
                 'jenis',
                 'kecamatan',
                 'jumlah_tenaga_medis',
+                'ikut_puskesmas_induk',
                 'latitude',
                 'longitude',
             ]);
@@ -110,6 +115,7 @@ class FasilitasKesehatanController extends Controller
                 'Puskesmas',
                 'Kraksaan',
                 '42',
+                '0',
                 '-7.760400',
                 '113.413900',
             ]);
@@ -118,8 +124,18 @@ class FasilitasKesehatanController extends Controller
                 'Rumah Sakit Umum',
                 'Kraksaan',
                 '145',
+                '0',
                 '-7.759500',
                 '113.416200',
+            ]);
+            fputcsv($handle, [
+                'Pustu Contoh Desa',
+                'Puskesmas Pembantu',
+                'Sukapura',
+                '0',
+                '1',
+                '-7.901200',
+                '113.045600',
             ]);
             fclose($handle);
         }, 'template-faskes.csv', [
@@ -134,17 +150,22 @@ class FasilitasKesehatanController extends Controller
 
     public function update(Request $request, FasilitasKesehatan $faskes)
     {
+        $ikutInduk = $request->boolean('ikut_puskesmas_induk');
+
         $validated = $request->validate([
             'nama_faskes' => ['required', 'string', 'max:255'],
             'jenis' => ['required', 'string'],
             'kecamatan_id' => ['required', 'exists:kecamatan,id'],
-            'jumlah_tenaga_medis' => ['required', 'integer', 'min:0'],
+            'jumlah_tenaga_medis' => [$ikutInduk ? 'nullable' : 'required', 'integer', 'min:0'],
+            'ikut_puskesmas_induk' => ['nullable', 'boolean'],
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
         ]);
 
         $lon = (float) $validated['longitude'];
         $lat = (float) $validated['latitude'];
+        $validated['jumlah_tenaga_medis'] = $ikutInduk ? 0 : (int) $validated['jumlah_tenaga_medis'];
+        $validated['ikut_puskesmas_induk'] = $ikutInduk;
         $validated['geom'] = DB::getDriverName() === 'pgsql'
             ? DB::raw("ST_SetSRID(ST_MakePoint({$lon}, {$lat}), 4326)")
             : null;

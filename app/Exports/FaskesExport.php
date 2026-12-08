@@ -27,6 +27,7 @@ class FaskesExport implements FromCollection, WithHeadings, WithMapping
             'Jenis',
             'Kecamatan',
             'Jumlah Tenaga Medis',
+            'Status Tenaga Medis',
             'Latitude',
             'Longitude',
         ];
@@ -42,7 +43,8 @@ class FaskesExport implements FromCollection, WithHeadings, WithMapping
             $row->nama_faskes,
             $row->jenis,
             $row->kecamatan->WADMKC ?? '-',
-            (int) ($row->jumlah_tenaga_medis ?? 0),
+            $row->ikut_puskesmas_induk ? 0 : (int) ($row->jumlah_tenaga_medis ?? 0),
+            $row->ikut_puskesmas_induk ? 'Mengikuti Puskesmas Induk' : 'Tercatat Terpisah',
             (float) $row->latitude,
             (float) $row->longitude,
         ];

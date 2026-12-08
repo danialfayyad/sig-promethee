@@ -110,7 +110,8 @@
                 Fungsi Preferensi PROMETHEE
             </label>
             <select id="preference_mode" name="preference"
-                    class="w-full sm:w-72 min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                    class="w-full sm:w-96 min-h-[42px] bg-paper border border-line rounded-lg px-3 py-2 text-sm text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+                <option value="proposal" {{ old('preference', $preference) === 'proposal' ? 'selected' : '' }}>Kombinasi Proposal (Tipe III, IV, V — otomatis q &amp; p)</option>
                 <option value="usual" {{ old('preference', $preference) === 'usual' ? 'selected' : '' }}>Usual (Tipe I: selisih langsung = 1)</option>
                 <option value="vshape" {{ old('preference', $preference) === 'vshape' ? 'selected' : '' }}>V-Shape (Tipe III: proporsional rentang data)</option>
             </select>
@@ -123,6 +124,59 @@
         </button>
     </div>
 </form>
+
+{{-- Statistik Deskriptif & Parameter Ambang Batas (Persamaan 3.1) --}}
+@if(! empty($stats))
+    <div class="bg-paper rounded-xl border border-line overflow-hidden mb-6">
+        <div class="px-5 py-4 border-b border-line flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="font-display font-bold text-ink">Statistik Deskriptif &amp; Parameter Ambang Batas</h2>
+                <p class="text-xs text-ink-soft mt-0.5">
+                    Parameter <span class="font-mono-data">p</span> diturunkan dari <span class="font-mono-data">range(X)</span> atau <span class="font-mono-data">std(X)</span> dan <span class="font-mono-data">q = 0,2p</span> sesuai Persamaan (3.1) Proposal.
+                </p>
+            </div>
+            <span class="text-xs font-mono-data text-teal-dark bg-mint border border-line px-2.5 py-1 rounded-full">
+                Mode: {{ $preference }}
+            </span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-mint border-b border-line text-ink-soft text-[11px] font-mono-data uppercase tracking-wider">
+                        <th class="p-3">Kriteria</th>
+                        <th class="p-3">Tipe Fungsi</th>
+                        <th class="p-3 text-right">Min</th>
+                        <th class="p-3 text-right">Max</th>
+                        <th class="p-3 text-right">Mean</th>
+                        <th class="p-3 text-right">Std</th>
+                        <th class="p-3 text-right">Range</th>
+                        <th class="p-3 text-right">q</th>
+                        <th class="p-3 text-right">p</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line text-xs">
+                    @foreach($stats as $key => $s)
+                        @php($dec = $key === 'aksesibilitas' ? 2 : ($key === 'jumlah_faskes' ? 2 : 1))
+                        <tr class="hover:bg-mint/50">
+                            <td class="p-3 font-semibold text-ink capitalize">{{ str_replace('_', ' ', $key) }}</td>
+                            <td class="p-3 text-ink-soft">
+                                {{ $s['label'] }}
+                                <span class="block text-[10px] font-mono-data text-ink-soft/80">basis: {{ $s['basis'] }}</span>
+                            </td>
+                            <td class="p-3 text-right font-mono-data tabular-nums text-ink">{{ number_format($s['min'], $dec) }}</td>
+                            <td class="p-3 text-right font-mono-data tabular-nums text-ink">{{ number_format($s['max'], $dec) }}</td>
+                            <td class="p-3 text-right font-mono-data tabular-nums text-ink-soft">{{ number_format($s['mean'], $dec) }}</td>
+                            <td class="p-3 text-right font-mono-data tabular-nums text-ink-soft">{{ number_format($s['std'], $dec) }}</td>
+                            <td class="p-3 text-right font-mono-data tabular-nums text-ink-soft">{{ number_format($s['range'], $dec) }}</td>
+                            <td class="p-3 text-right font-mono-data tabular-nums font-semibold text-teal-dark">{{ $s['q'] > 0 ? number_format($s['q'], 2) : '—' }}</td>
+                            <td class="p-3 text-right font-mono-data tabular-nums font-semibold text-teal-dark">{{ $s['p'] > 0 ? number_format($s['p'], 2) : '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 
 {{-- Tabel hasil --}}
 <div class="bg-paper rounded-xl border border-line overflow-hidden">

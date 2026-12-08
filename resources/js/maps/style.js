@@ -32,6 +32,7 @@ export function getMarkerColor(jenis) {
   switch (jenis) {
     case "Rumah Sakit Umum": return "#E8604A";
     case "Puskesmas": return "#2FAE66";
+    case "Puskesmas Pembantu": return "#0D8C7E";
     case "Klinik Utama": return "#4E8FD1";
     case "Klinik Pratama": return "#E8A23D";
     default: return "#94a3b8";
