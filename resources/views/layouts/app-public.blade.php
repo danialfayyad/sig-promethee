@@ -52,16 +52,6 @@
             box-shadow: 0 12px 30px -24px rgba(15, 44, 44, 0.24);
         }
 
-        #loadingMap {
-            position: absolute;
-            inset: 0;
-            background: rgba(255, 255, 255, 0.92);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 50;
-        }
-
         .safe-pb {
             padding-bottom: env(safe-area-inset-bottom, 0px);
         }

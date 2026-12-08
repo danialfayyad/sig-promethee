@@ -101,6 +101,12 @@ function bindMapUiEvents() {
   });
 }
 
+function setOverlayVisible(el, visible) {
+  if (!el) return;
+  el.classList.toggle("hidden", !visible);
+  el.classList.toggle("flex", visible);
+}
+
 export async function initSIG() {
   const loadingEl = document.getElementById("loadingMap");
   const errorEl = document.getElementById("mapErrorState");
@@ -113,15 +119,15 @@ export async function initSIG() {
         activeMap.remove();
         activeMap = null;
       }
-      if (errorEl) errorEl.classList.add("hidden");
-      if (loadingEl) loadingEl.classList.remove("hidden");
+      setOverlayVisible(errorEl, false);
+      setOverlayVisible(loadingEl, true);
       initSIG();
     });
   }
 
   try {
-    if (errorEl) errorEl.classList.add("hidden");
-    if (loadingEl) loadingEl.classList.remove("hidden");
+    setOverlayVisible(errorEl, false);
+    setOverlayVisible(loadingEl, true);
 
     const { map, baseMaps } = initMap("map");
     activeMap = map;
@@ -142,13 +148,13 @@ export async function initSIG() {
       } catch {}
     }, 250);
 
-    if (loadingEl) loadingEl.classList.add("hidden");
+    setOverlayVisible(loadingEl, false);
 
     bindMapUiEvents();
     setFaskesFilter("all");
   } catch (e) {
     console.error(e);
-    if (loadingEl) loadingEl.classList.add("hidden");
-    if (errorEl) errorEl.classList.remove("hidden");
+    setOverlayVisible(loadingEl, false);
+    setOverlayVisible(errorEl, true);
   }
 }

@@ -85,13 +85,13 @@
             {{-- Tingkat Kebutuhan & Filter Jenis Faskes --}}
             <div class="px-4 sm:px-6 py-3.5 border-b border-line bg-mint/60">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div class="min-w-[220px] max-w-md">
+                    <div class="w-full lg:max-w-md">
                         <p class="text-xs text-ink-soft font-semibold mb-1.5">
                             Tingkat Kebutuhan Peningkatan
                         </p>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-2.5 w-full">
                             <span class="text-xs font-medium text-ink-soft shrink-0">Cukup Memadai</span>
-                            <div class="flex-1 h-2.5 rounded-full border border-line" style="background:linear-gradient(90deg, #0D8C7E, #2FAE66, #E8A23D, #E8604A);"></div>
+                            <div class="flex-1 min-w-[120px] h-2.5 rounded-full border border-line" style="background:linear-gradient(90deg, #0D8C7E, #2FAE66, #E8A23D, #E8604A);"></div>
                             <span class="text-xs font-medium text-ink-soft shrink-0">Prioritas Tinggi</span>
                         </div>
                     </div>
@@ -130,7 +130,7 @@
                 <div class="lg:col-span-3 relative">
                     <div id="map" aria-label="Peta interaktif Kabupaten Probolinggo"></div>
 
-                    <div id="loadingMap" role="status" aria-live="polite">
+                    <div id="loadingMap" class="absolute inset-0 bg-paper/90 flex items-center justify-center z-50" role="status" aria-live="polite">
                         <div class="text-center px-4">
                             <svg class="animate-spin h-9 w-9 mx-auto text-teal-dark" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
@@ -140,7 +140,7 @@
                         </div>
                     </div>
 
-                    <div id="mapErrorState" class="hidden absolute inset-0 bg-paper/95 z-50 flex items-center justify-center p-6" role="alert">
+                    <div id="mapErrorState" class="hidden absolute inset-0 bg-paper/95 z-50 items-center justify-center p-6" role="alert">
                         <div class="max-w-sm text-center">
                             <p class="font-display font-bold text-ink text-base">Peta gagal dimuat</p>
                             <p class="text-sm text-ink-soft mt-1">Periksa koneksi internet Anda lalu coba muat ulang.</p>
