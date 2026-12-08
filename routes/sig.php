@@ -1,12 +1,10 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
-use App\Models\Kecamatan;
-use App\Models\FasilitasKesehatan;
 use App\Http\Controllers\Api\DashboardController;
-use App\Http\Controllers\Api\FasilitasKesehatanController;
 use App\Http\Controllers\KecamatanController;
+use App\Models\FasilitasKesehatan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -55,14 +53,14 @@ Route::get('/api/geojson-probolinggo', function () {
                     'entering_flow' => $item->entering_flow !== null ? (float) $item->entering_flow : null,
                     'peringkat' => $item->peringkat,
                 ],
-                'geometry' => json_decode($item->geojson)
+                'geometry' => json_decode($item->geojson),
             ];
         }
     }
 
     return response()->json([
         'type' => 'FeatureCollection',
-        'features' => $features
+        'features' => $features,
     ]);
 });
 
@@ -80,7 +78,7 @@ Route::get('/api/faskes-data', function () {
         $features[] = [
             'type' => 'Feature',
             'properties' => [
-                'id'    => $item->id,
+                'id' => $item->id,
                 'nama' => $item->nama_faskes,
                 'jenis' => $item->jenis,
             ],
@@ -88,15 +86,15 @@ Route::get('/api/faskes-data', function () {
                 'type' => 'Point',
                 'coordinates' => [
                     (float) $item->longitude,
-                    (float) $item->latitude
-                ]
-            ]
+                    (float) $item->latitude,
+                ],
+            ],
         ];
     }
 
     return response()->json([
         'type' => 'FeatureCollection',
-        'features' => $features
+        'features' => $features,
     ]);
 });
 

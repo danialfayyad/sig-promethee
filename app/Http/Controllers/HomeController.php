@@ -14,7 +14,12 @@ class HomeController extends Controller
                 ->join('kecamatan', 'kecamatan.id', '=', 'hasil_promethee.kecamatan_id')
                 ->orderByDesc('net_flow')
                 ->limit(5)
-                ->select('kecamatan.WADMKC as nama_kecamatan', 'hasil_promethee.net_flow', 'hasil_promethee.peringkat')
+                ->select(
+                    'kecamatan.id',
+                    'kecamatan.WADMKC as nama_kecamatan',
+                    'hasil_promethee.net_flow',
+                    'hasil_promethee.peringkat'
+                )
                 ->get()
             : collect();
 

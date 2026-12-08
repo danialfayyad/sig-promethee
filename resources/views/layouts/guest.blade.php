@@ -5,31 +5,28 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'SIG Promethee') }}</title>
+        <title>{{ config('app.name', 'SIG PROMETHEE') }}</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         <style>
-            html, body {
-                background: #F9FAFB; /* Background terang */
-                margin: 0;
-                padding: 0;
-                min-height: 100vh;
+            :root {
+                --mint: #F3F9F7;
+                --paper: #FFFFFF;
+                --ink: #0F2C2C;
+                --ink-soft: #3F5F5B;
+                --teal: #0D8C7E;
+                --teal-dark: #076358;
+                --line: #E1EEEB;
             }
-            body {
-                font-family: 'Inter', sans-serif;
-                color: #111827; /* Warna teks gelap */
-                -webkit-font-smoothing: antialiased;
-                -moz-osx-font-smoothing: grayscale;
-            }
-            ::selection { background: rgba(13,148,136,.2); color: #111827; }
+            ::selection { background: rgba(13, 140, 126, 0.25); color: var(--ink); }
         </style>
     </head>
-    <body class="antialiased">
+    <body class="min-h-screen bg-mint text-ink font-sans antialiased">
         {{ $slot }}
     </body>
 </html>

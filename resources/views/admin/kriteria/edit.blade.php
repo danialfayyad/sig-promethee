@@ -5,54 +5,65 @@
 @section('content')
 
 <div class="mb-6">
-    <h1 class="text-3xl font-display font-bold text-[var(--ink)] tracking-tight">
-        Kriteria Penilaian — {{ $kecamatan->WADMKC }}
+    <a href="{{ route('admin.kriteria.index') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-dark hover:underline mb-3">
+        Kembali ke Daftar Kriteria
+    </a>
+    <h1 class="text-2xl sm:text-3xl font-display font-bold text-ink tracking-tight">
+        Kriteria Penilaian: {{ $kecamatan->WADMKC }}
     </h1>
-    <p class="text-slate-500 mt-1 text-sm">
-        Empat kriteria di bawah bersifat otomatis. Hanya aksesibilitas yang perlu diisi manual.
+    <p class="text-ink-soft mt-1 text-sm">
+        Empat kriteria di bawah dihitung otomatis dari data kecamatan dan faskes. Hanya nilai aksesibilitas yang perlu diisi manual.
     </p>
 </div>
 
-<div class="bg-white rounded-2xl border border-[var(--line)] shadow-sm p-6">
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-        <div class="bg-slate-50 rounded-xl p-3">
-            <p class="text-xs text-slate-400 mb-1">Jumlah Penduduk (jiwa)</p>
-            <p class="font-mono-data text-sm text-[var(--ink)]">{{ $kecamatan->jumlah_penduduk ?? '-' }}</p>
+<div class="bg-paper rounded-xl border border-line p-5 sm:p-6 max-w-2xl">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+        <div class="bg-mint border border-line rounded-lg p-3.5">
+            <p class="text-xs text-ink-soft mb-1">Jumlah Penduduk (jiwa)</p>
+            <p class="font-mono-data text-base font-bold text-ink">{{ $kecamatan->jumlah_penduduk ?? '-' }}</p>
         </div>
-        <div class="bg-slate-50 rounded-xl p-3">
-            <p class="text-xs text-slate-400 mb-1">Kepadatan Penduduk (jiwa/km²)</p>
-            <p class="font-mono-data text-sm text-[var(--ink)]">{{ $kecamatan->kepadatan_penduduk ?? '-' }}</p>
+        <div class="bg-mint border border-line rounded-lg p-3.5">
+            <p class="text-xs text-ink-soft mb-1">Kepadatan Penduduk (jiwa/km²)</p>
+            <p class="font-mono-data text-base font-bold text-ink">{{ $kecamatan->kepadatan_penduduk ?? '-' }}</p>
         </div>
-        <div class="bg-slate-50 rounded-xl p-3">
-            <p class="text-xs text-slate-400 mb-1">Jumlah Fasilitas Kesehatan</p>
-            <p class="font-mono-data text-sm text-[var(--ink)]">{{ $jumlahFaskes }}</p>
+        <div class="bg-mint border border-line rounded-lg p-3.5">
+            <p class="text-xs text-ink-soft mb-1">Jumlah Fasilitas Kesehatan</p>
+            <p class="font-mono-data text-base font-bold text-ink">{{ $jumlahFaskes }}</p>
         </div>
-        <div class="bg-slate-50 rounded-xl p-3">
-            <p class="text-xs text-slate-400 mb-1">Jumlah Tenaga Medis</p>
-            <p class="font-mono-data text-sm text-[var(--ink)]">{{ $jumlahTenagaMedis ?? 0 }}</p>
+        <div class="bg-mint border border-line rounded-lg p-3.5">
+            <p class="text-xs text-ink-soft mb-1">Jumlah Tenaga Medis</p>
+            <p class="font-mono-data text-base font-bold text-ink">{{ $jumlahTenagaMedis ?? 0 }}</p>
         </div>
     </div>
 
-    <form action="{{ route('admin.kriteria.update', $kecamatan->id) }}" method="POST" class="space-y-6">
+    <form action="{{ route('admin.kriteria.update', $kecamatan->id) }}" method="POST" class="space-y-5">
         @csrf
         @method('PUT')
 
         <div>
-            <label class="block text-xs font-medium text-slate-500 mb-1.5">Aksesibilitas Wilayah</label>
-            <input type="number" step="0.01" name="aksesibilitas"
-                value="{{ old('aksesibilitas', $kriteria->aksesibilitas ?? '') }}"
-                class="w-full bg-white border border-[var(--line)] rounded-xl px-3 py-2 text-sm font-mono-data focus:outline-none focus:border-[var(--teal)] focus:ring-1 focus:ring-[var(--teal)] transition-all">
-            <p class="text-xs text-slate-400 mt-1">Diisi berdasarkan hasil pengolahan data spasial (QGIS).</p>
+            <label for="aksesibilitas" class="block text-xs font-mono-data uppercase tracking-wide text-ink-soft font-semibold mb-1.5">
+                Aksesibilitas Wilayah (km)
+            </label>
+            <input id="aksesibilitas"
+                   type="number"
+                   step="0.01"
+                   min="0"
+                   name="aksesibilitas"
+                   value="{{ old('aksesibilitas', $kriteria->aksesibilitas ?? '') }}"
+                   class="w-full min-h-[44px] bg-paper border border-line rounded-lg px-3.5 py-2 text-sm font-mono-data text-ink focus:border-teal-dark focus:ring-2 focus:ring-teal-dark/20">
+            @error('aksesibilitas')
+                <p class="text-xs text-[#C43B27] font-medium mt-1">{{ $message }}</p>
+            @enderror
+            <p class="text-xs text-ink-soft mt-1.5">Diisi berdasarkan rata-rata jarak tempuh ke puskesmas atau hasil pengolahan QGIS.</p>
         </div>
 
-        <div class="pt-4 border-t border-[var(--line)] flex justify-end gap-3">
+        <div class="pt-4 border-t border-line flex justify-end gap-3">
             <a href="{{ route('admin.kriteria.index') }}"
-                class="px-5 py-2.5 border border-[var(--line)] text-slate-500 rounded-xl text-sm font-medium hover:bg-slate-50 transition-colors">
+               class="inline-flex items-center justify-center min-h-[44px] px-5 py-2 border border-line text-ink-soft rounded-lg text-sm font-semibold hover:bg-mint transition-colors">
                 Batal
             </a>
             <button type="submit"
-                class="px-6 py-2.5 bg-[var(--teal)] hover:bg-[var(--teal)]/90 text-white rounded-xl text-sm font-medium shadow-sm transition-colors">
+                    class="inline-flex items-center justify-center min-h-[44px] px-6 py-2 bg-teal-dark hover:bg-teal text-white rounded-lg text-sm font-semibold transition-colors">
                 Simpan Kriteria
             </button>
         </div>

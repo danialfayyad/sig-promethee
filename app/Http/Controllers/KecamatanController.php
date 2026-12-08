@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\HasilPromethee;
 use App\Models\Kecamatan;
 use App\Models\KriteriaPenilaian;
-use App\Models\HasilPromethee;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
@@ -14,6 +14,7 @@ class KecamatanController extends Controller
     {
         $kecamatanModel = Kecamatan::withCount('fasilitasKesehatan')
             ->withSum('fasilitasKesehatan', 'jumlah_tenaga_medis')
+            ->with(['fasilitasKesehatan' => fn ($q) => $q->orderBy('jenis')->orderBy('nama_faskes')])
             ->findOrFail($id);
 
         $kriteria = KriteriaPenilaian::where('kecamatan_id', $id)->first();
@@ -22,21 +23,26 @@ class KecamatanController extends Controller
             ? HasilPromethee::where('kecamatan_id', $id)->first()
             : null;
 
+        $totalKecamatan = Kecamatan::count();
+
         $kecamatan = (object) [
-            'id'                 => $kecamatanModel->id,
-            'nama_kecamatan'     => $kecamatanModel->WADMKC,
-            'jumlah_penduduk'    => $kecamatanModel->jumlah_penduduk ?? $kriteria->jumlah_penduduk ?? null,
+            'id' => $kecamatanModel->id,
+            'nama_kecamatan' => $kecamatanModel->WADMKC,
+            'jumlah_penduduk' => $kecamatanModel->jumlah_penduduk ?? $kriteria->jumlah_penduduk ?? null,
             'kepadatan_penduduk' => $kecamatanModel->kepadatan_penduduk ?? $kriteria->kepadatan_penduduk ?? null,
-            'jumlah_faskes'      => $kecamatanModel->fasilitas_kesehatan_count,
-            'jumlah_tenaga_medis'=> $kecamatanModel->fasilitas_kesehatan_sum_jumlah_tenaga_medis ?? 0,
-            'aksesibilitas'      => $kriteria->aksesibilitas ?? null,
-            'leaving_flow'       => $hasil->leaving_flow ?? null,
-            'entering_flow'      => $hasil->entering_flow ?? null,
-            'net_flow'           => $hasil->net_flow ?? null,
-            'rank'               => $hasil->peringkat ?? null,
+            'jumlah_faskes' => $kecamatanModel->fasilitas_kesehatan_count,
+            'jumlah_tenaga_medis' => $kecamatanModel->fasilitas_kesehatan_sum_jumlah_tenaga_medis ?? 0,
+            'aksesibilitas' => $kriteria->aksesibilitas ?? null,
+            'leaving_flow' => $hasil->leaving_flow ?? null,
+            'entering_flow' => $hasil->entering_flow ?? null,
+            'net_flow' => $hasil->net_flow ?? null,
+            'rank' => $hasil->peringkat ?? null,
+            'total_kecamatan' => $totalKecamatan,
         ];
 
-        return view('detail-kecamatan', compact('kecamatan'));
+        $faskesList = $kecamatanModel->fasilitasKesehatan;
+
+        return view('detail-kecamatan', compact('kecamatan', 'faskesList'));
     }
 
     /**
@@ -63,14 +69,20 @@ class KecamatanController extends Controller
 
         if ($hasPromethee) {
             $query->leftJoin('hasil_promethee', 'kecamatan.id', '=', 'hasil_promethee.kecamatan_id')
-                  ->addSelect([
-                      'hasil_promethee.leaving_flow',
-                      'hasil_promethee.entering_flow',
-                      'hasil_promethee.net_flow',
-                      'hasil_promethee.peringkat',
-                  ])
-                  ->orderByRaw('hasil_promethee.net_flow DESC NULLS LAST')
-                  ->orderBy('kecamatan.WADMKC');
+                ->addSelect([
+                    'hasil_promethee.leaving_flow',
+                    'hasil_promethee.entering_flow',
+                    'hasil_promethee.net_flow',
+                    'hasil_promethee.peringkat',
+                ])
+                ->groupBy(
+                    'hasil_promethee.leaving_flow',
+                    'hasil_promethee.entering_flow',
+                    'hasil_promethee.net_flow',
+                    'hasil_promethee.peringkat'
+                )
+                ->orderByRaw('hasil_promethee.net_flow DESC NULLS LAST')
+                ->orderBy('kecamatan.WADMKC');
         } else {
             $query->orderBy('kecamatan.WADMKC', 'asc');
         }

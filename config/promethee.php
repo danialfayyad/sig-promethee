@@ -11,11 +11,11 @@ return [
     | untuk sidang TA.
     */
     'weights' => [
-        'jumlah_penduduk'     => (float) env('PROMETHEE_W_PENDUDUK', 0.20),
-        'kepadatan_penduduk'  => (float) env('PROMETHEE_W_KEPADATAN', 0.15),
-        'jumlah_faskes'       => (float) env('PROMETHEE_W_FASKES', 0.25),
+        'jumlah_penduduk' => (float) env('PROMETHEE_W_PENDUDUK', 0.20),
+        'kepadatan_penduduk' => (float) env('PROMETHEE_W_KEPADATAN', 0.15),
+        'jumlah_faskes' => (float) env('PROMETHEE_W_FASKES', 0.25),
         'jumlah_tenaga_medis' => (float) env('PROMETHEE_W_NAKES', 0.20),
-        'aksesibilitas'       => (float) env('PROMETHEE_W_AKSES', 0.20),
+        'aksesibilitas' => (float) env('PROMETHEE_W_AKSES', 0.20),
     ],
 
     /*
@@ -29,11 +29,11 @@ return [
     | - faskes/nakes            : cost    (sedikit = butuh faskes)
     */
     'directions' => [
-        'jumlah_penduduk'     => 'benefit',
-        'kepadatan_penduduk'  => 'benefit',
-        'jumlah_faskes'       => 'cost',
+        'jumlah_penduduk' => 'benefit',
+        'kepadatan_penduduk' => 'benefit',
+        'jumlah_faskes' => 'cost',
         'jumlah_tenaga_medis' => 'cost',
-        'aksesibilitas'       => 'benefit',
+        'aksesibilitas' => 'benefit',
     ],
 
     /*

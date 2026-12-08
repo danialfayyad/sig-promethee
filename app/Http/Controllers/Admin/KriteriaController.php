@@ -16,7 +16,7 @@ class KriteriaController extends Controller
         $kecamatans = Kecamatan::with('kriteriaPenilaian')
             ->withCount('fasilitasKesehatan')
             ->withSum('fasilitasKesehatan', 'jumlah_tenaga_medis')
-            ->when($search, fn ($q) => $q->where('WADMKC', 'like', "%{$search}%"))
+            ->when($search, fn ($q, $term) => $q->searchName($term))
             ->orderBy('WADMKC')
             ->paginate(10)
             ->withQueryString();

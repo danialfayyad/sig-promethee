@@ -1,170 +1,153 @@
 @extends('layouts.app-public')
 
-@section('title', 'Detail Kecamatan ' . ($kecamatan->nama_kecamatan ?? '') . ' - Kabupaten Probolinggo')
+@section('title', 'Informasi Kecamatan ' . ($kecamatan->nama_kecamatan ?? '') . ' - Kabupaten Probolinggo')
 
 @section('content')
 
-    {{-- HEADER --}}
-    <section class="relative py-14">
-        <div class="max-w-7xl mx-auto px-6">
-
-            <a href="{{ route('home') }}#map-section" class="reveal is-visible inline-flex items-center gap-1.5 text-sm font-medium text-ink/50 hover:text-teal-dark transition-colors mb-5">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-6">
+        <div class="flex flex-wrap items-center gap-4 text-sm font-semibold mb-4">
+            <a href="{{ route('home') }}#map-section" class="inline-flex items-center gap-1.5 text-teal-dark hover:underline">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                 </svg>
                 Kembali ke Peta Utama
             </a>
-
-            <div class="reveal is-visible flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <span class="chip mb-4"><span class="chip-dot"></span>Detail Kecamatan</span>
-                    <h1 class="font-display text-4xl md:text-5xl font-extrabold text-ink mt-4">
-                        {{ $kecamatan->nama_kecamatan ?? 'Nama Kecamatan' }}
-                    </h1>
-                    <p class="text-ink-soft mt-3 max-w-xl">
-                        Nilai kriteria penilaian dan hasil perhitungan PROMETHEE II untuk wilayah ini.
-                    </p>
-                </div>
-
-                @if(isset($kecamatan->rank))
-                    <div class="glass rounded-2xl px-6 py-4 text-center shrink-0">
-                        <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data">Peringkat Prioritas</p>
-                        <p class="font-mono-data text-4xl font-bold text-coral mt-1">#{{ $kecamatan->rank }}</p>
-                        <p class="text-xs text-ink/45 mt-1">dari 24 kecamatan</p>
-                    </div>
-                @endif
-            </div>
+            <span class="text-ink-soft">/</span>
+            <a href="{{ route('kecamatan.ranking') }}" class="text-ink-soft hover:text-teal-dark hover:underline">
+                Peringkat Kecamatan
+            </a>
         </div>
-    </section>
 
-    {{-- 5 KRITERIA PENILAIAN --}}
-    <section class="relative">
-        <div class="max-w-7xl mx-auto px-6">
-
-            <h2 class="reveal font-display text-xl font-bold text-ink mb-5 flex items-center gap-2">
-                <span class="text-teal-dark">📋</span> Nilai Kriteria Penilaian
-            </h2>
-
-            @php $weights = config('promethee.weights'); @endphp
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-5">
-
-                <div class="reveal stat-card glass rounded-2xl p-5">
-                    <div class="stat-icon bg-teal/10 mb-3">
-                        <svg class="w-4.5 h-4.5 text-teal" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m5-8a4 4 0 100 8 4 4 0 000-8z"/>
-                        </svg>
-                    </div>
-                    <p class="text-ink/55 text-sm">Jumlah Penduduk</p>
-                    <h3 class="font-mono-data text-2xl font-semibold text-teal mt-1">
-                        {{ isset($kecamatan->jumlah_penduduk) ? number_format($kecamatan->jumlah_penduduk, 0, ',', '.') : '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/40 mt-1">jiwa · bobot {{ number_format($weights['jumlah_penduduk'] ?? 0.20, 2) }}</p>
-                </div>
-
-                <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.05s">
-                    <div class="stat-icon bg-teal/10 mb-3">
-                        <svg class="w-4.5 h-4.5 text-teal" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h16v16H4V4zM4 10h16M10 4v16"/>
-                        </svg>
-                    </div>
-                    <p class="text-ink/55 text-sm">Kepadatan Penduduk</p>
-                    <h3 class="font-mono-data text-2xl font-semibold text-teal mt-1">
-                        {{ isset($kecamatan->kepadatan_penduduk) ? number_format($kecamatan->kepadatan_penduduk, 1, ',', '.') : '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/40 mt-1">jiwa/km² · bobot {{ number_format($weights['kepadatan_penduduk'] ?? 0.15, 2) }}</p>
-                </div>
-
-                <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.1s">
-                    <div class="stat-icon bg-coral/10 mb-3">
-                        <svg class="w-4.5 h-4.5 text-coral" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/>
-                        </svg>
-                    </div>
-                    <p class="text-ink/55 text-sm">Jumlah Faskes</p>
-                    <h3 class="font-mono-data text-2xl font-semibold text-coral mt-1">
-                        {{ $kecamatan->jumlah_faskes ?? '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/40 mt-1">unit · bobot {{ number_format($weights['jumlah_faskes'] ?? 0.25, 2) }}</p>
-                </div>
-
-                <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.15s">
-                    <div class="stat-icon bg-leaf/10 mb-3">
-                        <svg class="w-4.5 h-4.5 text-leaf" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <circle cx="12" cy="8" r="4"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 21v-1a8 8 0 0116 0v1"/>
-                        </svg>
-                    </div>
-                    <p class="text-ink/55 text-sm">Jumlah Tenaga Medis</p>
-                    <h3 class="font-mono-data text-2xl font-semibold text-leaf mt-1">
-                        {{ $kecamatan->jumlah_tenaga_medis ?? '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/40 mt-1">orang · bobot {{ number_format($weights['jumlah_tenaga_medis'] ?? 0.20, 2) }}</p>
-                </div>
-
-                <div class="reveal stat-card glass rounded-2xl p-5" style="transition-delay:.2s">
-                    <div class="stat-icon bg-amber/10 mb-3">
-                        <svg class="w-4.5 h-4.5 text-amber" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
-                        </svg>
-                    </div>
-                    <p class="text-ink/55 text-sm">Aksesibilitas Wilayah</p>
-                    <h3 class="font-mono-data text-2xl font-semibold text-amber mt-1">
-                        {{ isset($kecamatan->aksesibilitas) ? number_format($kecamatan->aksesibilitas, 2, ',', '.') : '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/40 mt-1">km ke puskesmas · bobot {{ number_format($weights['aksesibilitas'] ?? 0.20, 2) }}</p>
-                </div>
-
-            </div>
-        </div>
-    </section>
-
-    {{-- HASIL PERHITUNGAN PROMETHEE --}}
-    <section class="relative py-14">
-        <div class="max-w-7xl mx-auto px-6">
-
-            <h2 class="reveal font-display text-xl font-bold text-ink mb-2 flex items-center gap-2">
-                <span class="text-coral">Φ</span> Hasil Perhitungan PROMETHEE II
-            </h2>
-            <p class="reveal text-sm text-ink/50 mb-6 max-w-2xl">
-                Leaving flow (Φ⁺) mengukur seberapa unggul kecamatan ini dibanding kecamatan lain,
-                entering flow (Φ⁻) mengukur seberapa kalah, dan net flow (Φ) adalah selisih keduanya
-                yang menentukan peringkat akhir.
-            </p>
-
-            <div class="grid md:grid-cols-3 gap-6">
-
-                <div class="reveal glass panel-card rounded-2xl p-6 text-center">
-                    <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data mb-2">Leaving Flow (Φ⁺)</p>
-                    <h3 class="font-mono-data text-4xl font-bold text-teal-dark">
-                        {{ isset($kecamatan->leaving_flow) ? number_format($kecamatan->leaving_flow, 4) : '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/45 mt-2">Rata-rata preferensi wilayah ini mengungguli wilayah lain</p>
-                </div>
-
-                <div class="reveal glass panel-card rounded-2xl p-6 text-center" style="transition-delay:.05s">
-                    <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data mb-2">Entering Flow (Φ⁻)</p>
-                    <h3 class="font-mono-data text-4xl font-bold text-coral">
-                        {{ isset($kecamatan->entering_flow) ? number_format($kecamatan->entering_flow, 4) : '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/45 mt-2">Rata-rata preferensi wilayah lain mengungguli wilayah ini</p>
-                </div>
-
-                <div class="reveal glass panel-card rounded-2xl p-6 text-center" style="transition-delay:.1s">
-                    <p class="text-xs uppercase tracking-wide text-ink/40 font-mono-data mb-2">Net Flow (Φ)</p>
-                    <h3 class="font-mono-data text-4xl font-bold text-ink">
-                        {{ isset($kecamatan->net_flow) ? number_format($kecamatan->net_flow, 4) : '-' }}
-                    </h3>
-                    <p class="text-xs text-ink/45 mt-2">Φ⁺ − Φ⁻ · dasar peringkat PROMETHEE II</p>
-                </div>
-
+        <div class="flex flex-wrap items-start justify-between gap-4">
+            <div>
+                <p class="text-xs uppercase tracking-wider text-teal-dark font-semibold mb-2">
+                    Profil Layanan Kesehatan Wilayah
+                </p>
+                <h1 class="font-display text-3xl sm:text-4xl font-bold text-ink">
+                    Kecamatan {{ $kecamatan->nama_kecamatan ?? '-' }}
+                </h1>
+                <p class="text-ink-soft mt-2 max-w-xl text-sm sm:text-base">
+                    Gambaran kondisi penduduk, ketersediaan fasilitas, tenaga medis, serta status prioritas peningkatan layanan kesehatan.
+                </p>
             </div>
 
-            @if(!isset($kecamatan->net_flow))
-                <div class="reveal glass rounded-2xl p-6 text-center text-ink/40 text-sm mt-6">
-                    Hasil perhitungan PROMETHEE untuk kecamatan ini belum tersedia.
+            @if(isset($kecamatan->rank))
+                <div class="surface-card rounded-xl px-5 py-3.5 text-center shrink-0">
+                    <p class="text-xs text-ink-soft font-medium">Urutan Prioritas</p>
+                    <p class="font-mono-data text-3xl font-bold text-[#C43B27] mt-0.5">#{{ $kecamatan->rank }}</p>
+                    <p class="text-xs text-ink-soft">dari {{ $kecamatan->total_kecamatan ?? 24 }} kecamatan</p>
                 </div>
             @endif
+        </div>
+    </section>
 
+    {{-- Status Prioritas Sederhana untuk Masyarakat --}}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-2">
+        @if(isset($kecamatan->net_flow))
+            @php
+                $perluPeningkatan = $kecamatan->net_flow > 0;
+            @endphp
+            <div class="surface-card rounded-xl p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs text-ink-soft font-medium">Status Prioritas Peningkatan</p>
+                    <p class="font-display text-xl font-bold mt-1 {{ $perluPeningkatan ? 'text-[#C43B27]' : 'text-[#15803D]' }}">
+                        {{ $perluPeningkatan ? 'Prioritas Peningkatan Layanan' : 'Layanan Kesehatan Cukup Terlayani' }}
+                    </p>
+                    <p class="text-sm text-ink-soft mt-1 max-w-2xl">
+                        {{ $perluPeningkatan
+                            ? 'Berdasarkan perbandingan penduduk, jumlah fasilitas, tenaga medis, dan jarak akses, kecamatan ini termasuk wilayah yang lebih membutuhkan peningkatan fasilitas kesehatan.'
+                            : 'Berdasarkan perbandingan penduduk, jumlah fasilitas, tenaga medis, dan jarak akses, ketersediaan layanan di kecamatan ini relatif lebih memadai dibanding rata-rata wilayah lain.' }}
+                    </p>
+                </div>
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 {{ $perluPeningkatan ? 'bg-red-50 text-[#C43B27]' : 'bg-emerald-50 text-[#15803D]' }}">
+                    {{ $perluPeningkatan ? 'Perlu Prioritas' : 'Cukup Terlayani' }}
+                </span>
+            </div>
+        @else
+            <div class="surface-card rounded-xl p-5 text-sm text-ink-soft">
+                Penilaian prioritas untuk kecamatan ini belum tersedia.
+            </div>
+        @endif
+    </section>
+
+    {{-- Data Kondisi Wilayah (5 Faktor Utama) --}}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+        <h2 class="font-display text-lg sm:text-xl font-bold text-ink mb-4">
+            Kondisi Kependudukan &amp; Layanan Kesehatan
+        </h2>
+
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
+
+            <div class="surface-card rounded-xl p-4 sm:p-5">
+                <p class="text-ink-soft text-xs font-medium">Jumlah Penduduk</p>
+                <p class="font-mono-data text-2xl font-bold text-teal-dark mt-1">
+                    {{ isset($kecamatan->jumlah_penduduk) ? number_format($kecamatan->jumlah_penduduk, 0, ',', '.') : '-' }}
+                </p>
+                <p class="text-xs text-ink-soft mt-1">jiwa</p>
+            </div>
+
+            <div class="surface-card rounded-xl p-4 sm:p-5">
+                <p class="text-ink-soft text-xs font-medium">Kepadatan Penduduk</p>
+                <p class="font-mono-data text-2xl font-bold text-teal-dark mt-1">
+                    {{ isset($kecamatan->kepadatan_penduduk) ? number_format($kecamatan->kepadatan_penduduk, 1, ',', '.') : '-' }}
+                </p>
+                <p class="text-xs text-ink-soft mt-1">jiwa per km²</p>
+            </div>
+
+            <div class="surface-card rounded-xl p-4 sm:p-5">
+                <p class="text-ink-soft text-xs font-medium">Jumlah Fasilitas</p>
+                <p class="font-mono-data text-2xl font-bold text-[#C43B27] mt-1">
+                    {{ $kecamatan->jumlah_faskes ?? '-' }}
+                </p>
+                <p class="text-xs text-ink-soft mt-1">rumah sakit, puskesmas, klinik</p>
+            </div>
+
+            <div class="surface-card rounded-xl p-4 sm:p-5">
+                <p class="text-ink-soft text-xs font-medium">Tenaga Medis</p>
+                <p class="font-mono-data text-2xl font-bold text-[#15803D] mt-1">
+                    {{ $kecamatan->jumlah_tenaga_medis ?? '-' }}
+                </p>
+                <p class="text-xs text-ink-soft mt-1">orang</p>
+            </div>
+
+            <div class="surface-card rounded-xl p-4 sm:p-5 col-span-2 md:col-span-1">
+                <p class="text-ink-soft text-xs font-medium">Jarak ke Puskesmas</p>
+                <p class="font-mono-data text-2xl font-bold text-[#B45309] mt-1">
+                    {{ isset($kecamatan->aksesibilitas) ? number_format($kecamatan->aksesibilitas, 2, ',', '.') : '-' }}
+                </p>
+                <p class="text-xs text-ink-soft mt-1">km rata-rata</p>
+            </div>
+
+        </div>
+    </section>
+
+    {{-- Daftar Fasilitas Kesehatan di Kecamatan --}}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-2 pb-14">
+        <div class="surface-card rounded-xl overflow-hidden">
+            <div class="px-4 sm:px-6 py-4 border-b border-line flex items-center justify-between gap-3">
+                <h2 class="font-display text-lg font-bold text-ink">
+                    Daftar Fasilitas Kesehatan di {{ $kecamatan->nama_kecamatan }}
+                </h2>
+                <span class="text-xs font-mono-data text-ink-soft">{{ ($faskesList ?? collect())->count() }} unit</span>
+            </div>
+
+            <div class="divide-y divide-line">
+                @forelse($faskesList ?? [] as $f)
+                    <div class="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <p class="font-semibold text-sm text-ink">{{ $f->nama_faskes }}</p>
+                            <p class="text-xs text-ink-soft mt-0.5">{{ $f->jenis ?? 'Fasilitas Kesehatan' }}</p>
+                        </div>
+                        <div class="text-xs text-ink-soft">
+                            Tenaga Medis: <strong class="font-mono-data text-ink">{{ $f->jumlah_tenaga_medis ?? 0 }} orang</strong>
+                        </div>
+                    </div>
+                @empty
+                    <div class="p-6 text-center text-sm text-ink-soft">
+                        Belum ada fasilitas kesehatan yang tercatat pada kecamatan ini.
+                    </div>
+                @endforelse
+            </div>
         </div>
     </section>
 

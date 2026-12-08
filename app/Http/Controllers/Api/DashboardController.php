@@ -7,19 +7,25 @@ use App\Models\FasilitasKesehatan;
 use App\Models\HasilPromethee;
 use App\Models\Kecamatan;
 use App\Models\KriteriaPenilaian;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $countsByJenis = FasilitasKesehatan::query()
+            ->select('jenis', DB::raw('COUNT(*) as total'))
+            ->groupBy('jenis')
+            ->pluck('total', 'jenis');
+
         return response()->json([
             'total_kecamatan' => Kecamatan::count(),
-            'total_faskes' => FasilitasKesehatan::count(),
-            'rumah_sakit' => FasilitasKesehatan::where('jenis', 'Rumah Sakit Umum')->count(),
-            'puskesmas' => FasilitasKesehatan::where('jenis', 'Puskesmas')->count(),
-            'klinik_utama' => FasilitasKesehatan::where('jenis', 'Klinik Utama')->count(),
-            'klinik_pratama' => FasilitasKesehatan::where('jenis', 'Klinik Pratama')->count(),
+            'total_faskes' => (int) $countsByJenis->sum(),
+            'rumah_sakit' => (int) ($countsByJenis['Rumah Sakit Umum'] ?? 0),
+            'puskesmas' => (int) ($countsByJenis['Puskesmas'] ?? 0),
+            'klinik_utama' => (int) ($countsByJenis['Klinik Utama'] ?? 0),
+            'klinik_pratama' => (int) ($countsByJenis['Klinik Pratama'] ?? 0),
         ]);
     }
 
@@ -31,7 +37,6 @@ class DashboardController extends Controller
 
         $kriteria = KriteriaPenilaian::where('kecamatan_id', $id)->first();
 
-        // Guard karena hasil PROMETHEE mungkin belum dihitung untuk kecamatan ini
         $hasil = Schema::hasTable('hasil_promethee')
             ? HasilPromethee::where('kecamatan_id', $id)->first()
             : null;
@@ -55,7 +60,7 @@ class DashboardController extends Controller
         return response()->json([
             'nama' => $faskes->nama_faskes,
             'jenis' => $faskes->jenis,
-            'kecamatan' => $faskes->kecamatan->WADMKC,
+            'kecamatan' => $faskes->kecamatan?->WADMKC ?? '-',
             'latitude' => $faskes->latitude,
             'longitude' => $faskes->longitude,
         ]);
